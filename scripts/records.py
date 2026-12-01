@@ -11,6 +11,7 @@ from refresh import has_number
 
 FEE_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301"
 INCOME_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710028701"
+ALL_FIELDS = "Total, field of study"
 LICENCE = "https://www.statcan.gc.ca/en/reference/licence"
 
 
@@ -54,6 +55,16 @@ def profile(name, region):
     return "records/"+slug(name)+"/"+slug(region)+"/"
 
 
+def national_overview(edition):
+    series = edition["tuition"].get(ALL_FIELDS, {}).get("Canada", {})
+    year = max((y for y, value in series.items() if has_number(value)), default=None)
+    if year is None:
+        return "Compare annual tuition in Canada by province, field and academic year."
+    status = " (preliminary)" if year in edition["preliminary"] else ""
+    return (f"Across Canada, domestic undergraduates averaged {show(series[year])} CAD in tuition "
+            f"in {year}{status}. Compare costs by province and field of study.")
+
+
 def first_view(edition, settings):
     field = settings["field"]
     geos = edition["tuition"][field]
@@ -76,7 +87,13 @@ def first_view(edition, settings):
     cohort=max(cohorts)
     income=table(group+" · "+place+" · "+cohort+" cohort · "+edition["income_units"],["After graduation","Median income"],[(f"{n} years ({int(cohort)+n})",[show(cohorts[cohort].get(str(n)))]) for n in (2,5,10)])
     income+=link("./records/graduate-income/"+slug(group)+"/","Read the full "+group.lower()+" graduate record")
-    return {"FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
+    shortcuts = [(field_name, place, label) for field_name, place, label in (
+        ("Education", "Ontario", "Ontario education program tuition"),
+        (ALL_FIELDS, "Canada", "Canada tuition history"),
+    ) if published(edition["tuition"].get(field_name, {}).get(place, {}))]
+    home_links = " · ".join(link("./" + profile(field_name, place), label)
+                            for field_name, place, label in shortcuts)
+    return {"HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
 
 
 def write_records(stage, tool, edition):
@@ -118,10 +135,32 @@ def write_records(stage, tool, edition):
             pr=" (preliminary)" if last in prelim else ""
             p=profile(field,place)
             regions.setdefault(place,[]).append((field,p,current,last))
-            title=field+" undergraduate tuition in "+place if place!="Canada" else field+" undergraduate tuition across Canada"
-            desc=f"The published average for Canadian undergraduates was {current} in {last}{pr}. Explore the available academic years and compare another place."
+            if field == ALL_FIELDS:
+                title = f"Average undergraduate tuition in {place}"
+            elif field == "Education":
+                title = f"Education program tuition in {place}"
+            else:
+                title = f"{field} undergraduate tuition in {place}"
+            students = ("domestic undergraduates across all fields" if field == ALL_FIELDS
+                        else "domestic undergraduates studying " + field.lower())
+            desc = (f"In {place}, {students} averaged {current} CAD in tuition "
+                    f"for {last}{pr}.")
+            comparison = []
+            if place != "Canada":
+                country = places.get("Canada", {}).get(last)
+                if has_number(country):
+                    comparison.append(link("../../../" + profile(field, "Canada"), "Canada average")
+                                      + (" across all fields was " if field == ALL_FIELDS else " for the same field was ")
+                                      + show(country))
+            if field != ALL_FIELDS:
+                overall = tuition.get(ALL_FIELDS, {}).get(place, {}).get(last)
+                if has_number(overall):
+                    comparison.append(link("../../../" + profile(ALL_FIELDS, place), place + " average")
+                                      + " across all fields was " + show(overall))
+            context = ('<p class="benchmarks">' + ' · '.join(comparison) + ' (annual CAD, '
+                       + escape(last) + ').</p>') if comparison else ""
             compare = urlencode({"field":field,"left":place,"right":"Canada" if place!="Canada" else "Nova Scotia","year":last})
-            body=('<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
+            body=(context+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):
@@ -150,7 +189,7 @@ def write_records(stage, tool, edition):
             national = places.get("Canada", {})
             if has_number(national.get(year)):
                 by_field.append((field, [show(national[year]), link("../../../" + profile(field, "Canada"), "History")]))
-        aggregate = "Total, field of study"
+        aggregate = ALL_FIELDS
         for place, series in tuition.get(aggregate, {}).items():
             if has_number(series.get(year)):
                 by_place.append((place, [show(series[year]), link("../../../" + profile(aggregate, place), "History")]))

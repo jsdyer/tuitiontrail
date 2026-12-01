@@ -52,7 +52,7 @@ def main():
                 page.locator("summary").click()
                 assert page.locator("#fee-history th").count() > 8
                 page.get_by_role("link", name="Ontario tuition history").click()
-                assert page.locator("h1").inner_text() == "Education undergraduate tuition in Ontario"
+                assert page.locator("h1").inner_text() == "Education program tuition in Ontario"
                 assert page.locator("tbody tr").count() > 10
                 for width in [390, 320]:
                     page.set_viewport_size({"width": width, "height": 844})
