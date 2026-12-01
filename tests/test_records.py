@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from records import first_view, write_records
+from records import annual_change, first_view, write_records
 from refresh import cell, insert, validate
 
 
@@ -55,6 +55,20 @@ class RecordsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nursing"):
             validate(data)
 
+    def test_change_requires_comparable_consecutive_years(self):
+        previous, latest = "2025/2026", "2026/2027"
+        values = {previous: 100, latest: 110}
+        self.assertIn("up $10 from $100", annual_change(values, latest, []))
+        self.assertIn("down $100", annual_change({**values, latest: 0}, latest, []))
+        self.assertIn("also $100", annual_change({**values, latest: [100, "p"]}, latest, []))
+        self.assertIn("(preliminary)", annual_change(values, latest, [previous]))
+        self.assertIn("(preliminary)", annual_change({**values, previous: [100, "p"]}, latest, []))
+        self.assertIn("(revised)", annual_change({**values, previous: [100, "r"]}, latest, []))
+        for cell in ("x", "..", [100, "E"], [100, "F"]):
+            self.assertEqual(annual_change({previous: cell, latest: 110}, latest, []), "")
+            self.assertEqual(annual_change({latest: cell, previous: 110}, latest, []), "")
+        self.assertEqual(annual_change({"2024/2025": 100, latest: 110}, latest, []), "")
+
     def test_first_view_uses_source_and_new_settings(self):
         settings = dict(self.settings, field="Education", left="Ontario", right="Alberta")
         result = first_view(self.data, settings)
@@ -70,8 +84,16 @@ class RecordsTests(unittest.TestCase):
             (stage / "data").mkdir()
             (stage / "index.html").touch()
             (stage / "data/edition.json").touch()
-            status = write_records(stage, self.tool, self.data)
+            status = write_records(stage, self.tool, self.data, [["Education", "Alberta"]])
             prefix = "https://coolcode.ca/tuitiontrail/"
+            chosen = "records/education/alberta/"
+            self.assertTrue((stage / chosen / "tuition-history.png").is_file())
+            page = (stage / chosen / "index.html").read_text()
+            self.assertIn(f'property="og:image" content="{prefix}{chosen}tuition-history.png"', page)
+            self.assertIn('<img src="tuition-history.png"', page)
+            self.assertIn('Copy tuition citation', page)
+            self.assertIn('37-10-0003-01', page)
+            self.assertNotIn('property="og:image"', (stage / "records/education/ontario/index.html").read_text())
             def local(path):
                 p = stage / path
                 return p / "index.html" if path.endswith("/") or path == "" else p

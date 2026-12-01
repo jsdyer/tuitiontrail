@@ -7,7 +7,9 @@ import unicodedata
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 
+from citation import citation
 from refresh import has_number
+from trend_chart import draw_trend
 
 FEE_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301"
 INCOME_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710028701"
@@ -55,14 +57,45 @@ def profile(name, region):
     return "records/"+slug(name)+"/"+slug(region)+"/"
 
 
+def comparable_amount(cell):
+    """Only compare unsuppressed amounts with ordinary or revision/preliminary flags."""
+    if isinstance(cell, list) and cell[1] not in ("", "p", "r"):
+        return None
+    return number(cell)
+
+
+def fee_label(cell, year, preliminary):
+    flag = cell[1] if isinstance(cell, list) else ""
+    amount = show(cell[0]) if flag in ("p", "r") else show(cell)
+    if year in preliminary or flag == "p":
+        return amount, " (preliminary)"
+    return amount, " (revised)" if flag == "r" else ""
+
+
+def annual_change(years, year, preliminary):
+    start = int(year[:4])
+    prior = f"{start - 1}/{start}"
+    now = comparable_amount(years.get(year))
+    before = comparable_amount(years.get(prior))
+    if now is None or before is None:
+        return ""
+    difference = now - before
+    amount, status = fee_label(years[prior], prior, preliminary)
+    previous = f"{amount} in {prior}{status}"
+    if difference == 0:
+        return f" The average was also {previous}."
+    direction = "up" if difference > 0 else "down"
+    return f" That was {direction} ${abs(difference):,} from {previous}."
+
+
 def national_overview(edition):
     series = edition["tuition"].get(ALL_FIELDS, {}).get("Canada", {})
     year = max((y for y, value in series.items() if has_number(value)), default=None)
     if year is None:
         return "Compare annual tuition in Canada by province, field and academic year."
-    status = " (preliminary)" if year in edition["preliminary"] else ""
-    return (f"Across Canada, domestic undergraduates averaged {show(series[year])} CAD in tuition "
-            f"in {year}{status}. Compare costs by province and field of study.")
+    amount, status = fee_label(series[year], year, edition["preliminary"])
+    return (f"Across Canada, domestic undergraduates averaged {amount} CAD in tuition "
+            f"in {year}{status}." + annual_change(series, year, edition["preliminary"]))
 
 
 def first_view(edition, settings):
@@ -96,24 +129,34 @@ def first_view(edition, settings):
     return {"HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
 
 
-def write_records(stage, tool, edition):
+def write_records(stage, tool, edition, preview_profiles=()):
     paths = []
     base = "https://coolcode.ca"+tool["url"]
     checked=edition["checked_at"][:10]
     canonical_enabled=tool["source"]=="https://github.com/jsdyer/"+tool["id"] and tool["id"]!="coolcode-tool-template"
 
-    def save(path, title, desc, body):
+    def save(path, title, desc, body, image_alt=None, cited=False):
         if path in paths:
             raise ValueError("Duplicate result path: "+path)
         paths.append(path)
         prefix="../"*path.count("/")
         head='<link rel="canonical" href="'+base+path+'">' if canonical_enabled else ''
         stats='<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>' if canonical_enabled else ''
+        if image_alt and canonical_enabled:
+            head += (f'<meta property="og:url" content="{base}{path}">'
+                     '<meta property="og:site_name" content="CoolCode.ca"><meta property="og:type" content="website">'
+                     f'<meta property="og:image" content="{base}{path}tuition-history.png">'
+                     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                     f'<meta property="og:image:alt" content="{escape(image_alt, quote=True)}">'
+                     '<meta name="robots" content="max-image-preview:large">'
+                     '<meta name="twitter:card" content="summary_large_image">')
+        if cited:
+            head += f'<script defer src="{prefix}citation.js"></script>'
         doc=('<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
              '<title>'+escape(title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
              '<meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(desc,quote=True)+'">'
              '<link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
-             '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link(prefix,"Tuition Trail")+' '+link(prefix+"records/","All records")+' '+link("https://coolcode.ca/","CoolCode.ca")+'</nav></header>'
+             '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+link(prefix,"Tuition Trail")+' '+link(prefix+"records/","All records")+'</nav></header>'
              '<main class="wrap" id="main"><div class="hero"><h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p></div>'+body+
              '<footer><p>Statistics Canada · Source files checked '+checked+' · '+link(LICENCE,"Open Licence")+' · '+link("https://coolcode.ca/wagewindow/","Wage Window")+'</p></footer></main></body></html>')
         target=stage/path/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(doc)
@@ -131,8 +174,7 @@ def write_records(stage, tool, edition):
         field_rows=[]
         for place,years in available.items():
             last=max(y for y,n in years.items() if has_number(n))
-            current=show(years[last])
-            pr=" (preliminary)" if last in prelim else ""
+            current, pr = fee_label(years[last], last, prelim)
             p=profile(field,place)
             regions.setdefault(place,[]).append((field,p,current,last))
             if field == ALL_FIELDS:
@@ -144,7 +186,7 @@ def write_records(stage, tool, edition):
             students = ("domestic undergraduates across all fields" if field == ALL_FIELDS
                         else "domestic undergraduates studying " + field.lower())
             desc = (f"In {place}, {students} averaged {current} CAD in tuition "
-                    f"for {last}{pr}.")
+                    f"for {last}{pr}." + annual_change(years, last, prelim))
             comparison = []
             if place != "Canada":
                 country = places.get("Canada", {}).get(last)
@@ -160,13 +202,28 @@ def write_records(stage, tool, edition):
             context = ('<p class="benchmarks">' + ' · '.join(comparison) + ' (annual CAD, '
                        + escape(last) + ').</p>') if comparison else ""
             compare = urlencode({"field":field,"left":place,"right":"Canada" if place!="Canada" else "Nova Scotia","year":last})
-            body=(context+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
-                  +table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
+            quoted = (desc + " Statistics Canada, weighted average annual tuition in current Canadian dollars, "
+                      + "table 37-10-0003-01. " + FEE_URL + " · Tuition Trail, CoolCode.ca: " + base + p)
+            note = citation(quoted, "tuition")
+            figure, image_alt = "", None
+            if [field, place] in preview_profiles:
+                points = {int(y[:4]): comparable_amount(value) for y, value in years.items()
+                          if comparable_amount(value) is not None}
+                if len(points) >= 2 and int(last[:4]) == max(points):
+                    draw_trend(stage / p / "tuition-history.png", field, place, points, pr)
+                    first_year = min(points)
+                    image_alt = (f"Annual tuition for {students} in {place}, from {first_year}/{first_year+1} "
+                                 f"to {last}. Latest average {current} CAD{pr}.")
+                    figure = ('<figure class="record-figure"><img src="tuition-history.png" width="1200" height="630" '
+                              f'alt="{escape(image_alt, quote=True)}"><figcaption>Enrolment-weighted annual tuition in current '
+                              f'Canadian dollars. {link(FEE_URL, "Statistics Canada table 37-10-0003-01")}.</figcaption></figure>')
+            body=(note+context+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
+                  +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):
                 field_note = "https://coolcode.ca/field-notes/nursing-tuition-and-rent-in-nova-scotia-and-bc/"
                 body += '<p>' + link(field_note, "Compare nursing tuition and rent for an eight-month student budget") + '</p>'
-            save(p,title,desc,body)
+            save(p,title,desc,body,image_alt,cited=True)
             field_rows.append((place,[current,escape(last+pr),link("./"+slug(place)+"/","History")]))
         title=field+" undergraduate tuition by place"
         desc=f"Compare published Canadian undergraduate tuition for {field.lower()} in {len(available)} geographic areas. Each row identifies the most recent year with an amount."

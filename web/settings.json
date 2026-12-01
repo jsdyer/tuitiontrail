@@ -1,1 +1,25 @@
-{"field":"Nursing","left":"Nova Scotia","right":"British Columbia","incomeField":"Health and related fields","incomePlace":"Canada"}
+{
+  "field": "Nursing",
+  "left": "Nova Scotia",
+  "right": "British Columbia",
+  "incomeField": "Health and related fields",
+  "incomePlace": "Canada",
+  "previewProfiles": [
+    [
+      "Education",
+      "Ontario"
+    ],
+    [
+      "Nursing",
+      "Nova Scotia"
+    ],
+    [
+      "Nursing",
+      "British Columbia"
+    ],
+    [
+      "Total, field of study",
+      "Canada"
+    ]
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a browser tool using Python's standard library; no network required."""
+"""Build Tuition Trail from the saved edition and render its chart images offline."""
 from html import escape
 import json
 from pathlib import Path
@@ -109,7 +109,7 @@ def build(root=ROOT):
         settings = json.loads((web / "settings.json").read_text())
         for key, value in first_view(edition, settings).items():
             page = page.replace("{{" + key + "}}", value)
-        write_records(stage, tool, edition)
+        write_records(stage, tool, edition, settings.get("previewProfiles", []))
         common = read_common_pages(root)
         links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
         marker = "<!-- common-use-links -->"
