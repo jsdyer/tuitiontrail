@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from records import annual_change, first_view, write_records
+from records import annual_change, first_view, tuition_bands, write_records
 from refresh import cell, insert, validate
 
 
@@ -68,6 +68,19 @@ class RecordsTests(unittest.TestCase):
             self.assertEqual(annual_change({previous: cell, latest: 110}, latest, []), "")
             self.assertEqual(annual_change({latest: cell, previous: 110}, latest, []), "")
         self.assertEqual(annual_change({"2024/2025": 100, latest: 110}, latest, []), "")
+
+    def test_tuition_bands_distinguish_missing_fee_from_zero_and_keep_rows_in_source(self):
+        years = {"2000/2001": 0, "2001/2002": 1500}
+        places = {"Canada": years, "New place": {"2001/2002": [500, "E"]},
+                  "No published amount": {"2001/2002": "x"}}
+        chart = tuition_bands("Law", places, "Canada", "2001/2002", ["2001/2002"], "../../../")
+        self.assertIn('class="band-cell level-0" data-index="0" data-amount="$0"', chart)
+        self.assertIn('data-amount="Suppressed"', chart)
+        self.assertIn('data-amount="$500 (E)"', chart)
+        self.assertIn("2001/2002 · preliminary", chart)
+        self.assertIn('href="../../../records/law/new-place/#tuition-bands"', chart)
+        self.assertNotIn("records/law/no-published-amount/", chart)
+        self.assertEqual(tuition_bands("Law", {}, None, None, [], "../"), "")
 
     def test_first_view_uses_source_and_new_settings(self):
         settings = dict(self.settings, field="Education", left="Ontario", right="Alberta")

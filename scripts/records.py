@@ -88,6 +88,61 @@ def annual_change(years, year, preliminary):
     return f" That was {direction} ${abs(difference):,} from {previous}."
 
 
+def tuition_bands(field, places, selected, year, preliminary, prefix):
+    """Use a fixed dollar scale for one field across its complete published history."""
+    years = sorted({y for values in places.values() for y in values})
+    if not years or year not in years:
+        return ""
+    amounts = [number(v) for values in places.values() for v in values.values() if has_number(v)]
+    if not amounts:
+        return ""
+    # Round class boundaries up to the next $500. Keep them fixed while scrubbing.
+    step = max(500, ((max(amounts) + 2499) // 2500) * 500)
+    chosen = years.index(year)
+    rows = []
+    for name in sorted(places, key=lambda name: (name != "Canada", name)):
+        values = places[name]
+        linked = (link(prefix + profile(field, name) + "#tuition-bands", name)
+                  if name != selected and published(values) else escape(name))
+        short = "current-place" if name == selected else ""
+        cells = []
+        for index, y in enumerate(years):
+            value = values.get(y)
+            amount = number(value)
+            level = "no-fee" if amount is None else "level-" + str(min(4, amount // step))
+            display = show(value)
+            classes = level + (" chosen" if y == year else "")
+            cells.append(f'<span class="band-cell {classes}" data-index="{index}" data-amount="{display}" '
+                         f'title="{escape(name)} · {escape(y)} · {display}"></span>')
+        rows.append(f'<div class="band-row {short}"><span class="band-place">{linked}</span>'
+                    f'<span class="band-strip" aria-hidden="true">{"".join(cells)}</span>'
+                    f'<span class="band-amount">{show(values.get(year))}</span></div>')
+    field_label = "All fields" if field == ALL_FIELDS else field
+    if field == "Other, field of study":
+        field_label = "Other fields of study"
+    ticks = []
+    for level in range(5):
+        low = f"${level * step:,}"
+        high = f"${(level + 1) * step - 1:,}"
+        label = f"{low}–{high}" if level < 4 else low + "+"
+        ticks.append(f'<li><i class="level-{level}" aria-hidden="true"></i>{label}</li>')
+    labels = "".join(ticks) + '<li><i class="no-fee" aria-hidden="true"></i>No published fee</li>'
+    year_label = year + (" · preliminary" if year in preliminary else "")
+    return (f'<section id="tuition-bands" class="tuition-bands" aria-labelledby="bands-heading" '
+            f'data-years="{escape(",".join(years))}" data-preliminary="{escape(",".join(preliminary))}">'
+            f'<h2 id="bands-heading">Tuition bands across Canada</h2><p class="band-context">{escape(field_label)}'
+            ' · Full-time domestic undergraduates · Annual tuition in current CAD</p>'
+            '<p>Follow one place across the years, or read down a column to compare places in the same academic year.</p>'
+            f'<div class="band-readout"><strong class="band-year" aria-live="polite">{escape(year_label)}</strong>'
+            '<div class="band-controls" hidden><button type="button" data-previous aria-label="Previous academic year">−</button>'
+            f'<input type="range" min="0" max="{len(years)-1}" value="{chosen}" aria-label="Academic year" '
+            f'aria-valuetext="{escape(year_label)}"><button type="button" data-next aria-label="Next academic year">+</button></div></div>'
+            '<div class="band-axis" aria-hidden="true"><span>Place</span><span class="band-ends">'
+            f'<span>{escape(years[0][:4])}</span><span>{escape(years[-1][:4])}</span></span><span>Annual fee</span></div>'
+            f'{"".join(rows)}<ul class="band-legend" aria-label="Tuition colour scale">{labels}</ul>'
+            + link(FEE_URL, "Statistics Canada table 37-10-0003-01") + '</section>')
+
+
 def national_overview(edition):
     series = edition["tuition"].get(ALL_FIELDS, {}).get("Canada", {})
     year = max((y for y, value in series.items() if has_number(value)), default=None)
@@ -122,6 +177,8 @@ def first_view(edition, settings):
     income+=link("./records/graduate-income/"+slug(group)+"/","Read the full "+group.lower()+" graduate record")
     shortcuts = [(field_name, place, label) for field_name, place, label in (
         ("Education", "Ontario", "Ontario education program tuition"),
+        ("Law", "Canada", "Law school tuition across Canada"),
+        (ALL_FIELDS, "Ontario", "Ontario undergraduate tuition across all fields"),
         (ALL_FIELDS, "Canada", "Canada tuition history"),
     ) if published(edition["tuition"].get(field_name, {}).get(place, {}))]
     home_links = " · ".join(link("./" + profile(field_name, place), label)
@@ -135,7 +192,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
     checked=edition["checked_at"][:10]
     canonical_enabled=tool["source"]=="https://github.com/jsdyer/"+tool["id"] and tool["id"]!="coolcode-tool-template"
 
-    def save(path, title, desc, body, image_alt=None, cited=False):
+    def save(path, title, desc, body, image_alt=None, cited=False, search_title=None):
         if path in paths:
             raise ValueError("Duplicate result path: "+path)
         paths.append(path)
@@ -150,10 +207,12 @@ def write_records(stage, tool, edition, preview_profiles=()):
                      f'<meta property="og:image:alt" content="{escape(image_alt, quote=True)}">'
                      '<meta name="robots" content="max-image-preview:large">'
                      '<meta name="twitter:card" content="summary_large_image">')
+        if 'id="tuition-bands"' in body:
+            head += f'<script defer src="{prefix}tuition-bands.js"></script>'
         if cited:
             head += f'<script defer src="{prefix}citation.js"></script>'
         doc=('<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-             '<title>'+escape(title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
+             '<title>'+escape(search_title or title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
              '<meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(desc,quote=True)+'">'
              '<link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
              '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+link(prefix,"Tuition Trail")+' '+link(prefix+"records/","All records")+'</nav></header>'
@@ -179,12 +238,18 @@ def write_records(stage, tool, edition, preview_profiles=()):
             regions.setdefault(place,[]).append((field,p,current,last))
             if field == ALL_FIELDS:
                 title = f"Average undergraduate tuition in {place}"
+            elif field == "Law":
+                title = f"Annual law school tuition in {place}"
+            elif field == "Other, field of study":
+                title = f"Tuition fees for other fields of study in {place}"
             elif field == "Education":
                 title = f"Education program tuition in {place}"
             else:
                 title = f"{field} undergraduate tuition in {place}"
             students = ("domestic undergraduates across all fields" if field == ALL_FIELDS
                         else "domestic undergraduates studying " + field.lower())
+            if field == "Other, field of study":
+                students = "domestic undergraduates in the other fields of study category"
             desc = (f"In {place}, {students} averaged {current} CAD in tuition "
                     f"for {last}{pr}." + annual_change(years, last, prelim))
             comparison = []
@@ -217,17 +282,35 @@ def write_records(stage, tool, edition, preview_profiles=()):
                     figure = ('<figure class="record-figure"><img src="tuition-history.png" width="1200" height="630" '
                               f'alt="{escape(image_alt, quote=True)}"><figcaption>Enrolment-weighted annual tuition in current '
                               f'Canadian dollars. {link(FEE_URL, "Statistics Canada table 37-10-0003-01")}.</figcaption></figure>')
-            body=(note+context+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
+            population = ""
+            if field == "Law":
+                population = ('<p>Budget for one academic year of undergraduate law tuition. A full law degree budget '
+                              'also depends on program length, future fees, books, compulsory fees and living costs.</p>')
+            elif field == "Other, field of study":
+                population = ('<p>Statistics Canada reports this category as “Other, field of study”. '
+                              + link("../../../" + profile(ALL_FIELDS, place), "See the average for all fields in " + place)
+                              + '.</p>') if published(tuition.get(ALL_FIELDS, {}).get(place, {})) else ""
+            bands = tuition_bands(field, places, place, last, prelim, "../../../")
+            body=(population+context+bands+note+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):
                 field_note = "https://coolcode.ca/field-notes/nursing-tuition-and-rent-in-nova-scotia-and-bc/"
                 body += '<p>' + link(field_note, "Compare nursing tuition and rent for an eight-month student budget") + '</p>'
-            save(p,title,desc,body,image_alt,cited=True)
+            save(p,title,desc,body,image_alt,cited=True,search_title=f"{title} ({last})")
             field_rows.append((place,[current,escape(last+pr),link("./"+slug(place)+"/","History")]))
         title=field+" undergraduate tuition by place"
         desc=f"Compare published Canadian undergraduate tuition for {field.lower()} in {len(available)} geographic areas. Each row identifies the most recent year with an amount."
-        save(fp,title,desc,'<section class="panel">'+table("Latest published average in current CAD",["Place","Tuition","Academic year","Series"],field_rows)+tuition_notes+'</section>')
+        latest = max((y for ys in available.values() for y, value in ys.items() if has_number(value)), default=None)
+        bands = tuition_bands(field, places, None, latest, prelim, "../../")
+        if field == "Law":
+            title = "Annual law school tuition in Canada by province"
+            national = places.get("Canada", {}).get(latest)
+            if has_number(national):
+                amount, status = fee_label(national, latest, prelim)
+                desc = (f"Full-time domestic undergraduates in law averaged {amount} CAD in tuition in "
+                        f"{latest}{status}. Compare annual law school fees across provinces.")
+        save(fp,title,desc,bands+'<section class="panel">'+table("Latest published average in current CAD",["Place","Tuition","Academic year","Series"],field_rows)+tuition_notes+'</section>')
 
     for place,records in regions.items():
         rows=[(field,[amount,escape(year+(" (p)" if year in prelim else "")),link("../../../"+path,"History")]) for field,path,amount,year in records]

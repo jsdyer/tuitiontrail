@@ -12,3 +12,50 @@
 .record-figure { margin: 1rem 0 1.35rem; max-width: 44rem; }
 .record-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .35rem; }
 .record-figure figcaption { margin: .4rem 0; font-size: .88rem; color: var(--muted); }
+
+.tuition-bands {
+  --band-line: #455c60;
+  background: #17383e;
+  color: #f5f6ef;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin: 1.15rem 0;
+  border-radius: .4rem;
+}
+.tuition-bands h2 { color: #fff; }
+.tuition-bands p { max-width: 66ch; }
+.tuition-bands a { color: #c7efdf; }
+.band-context, .band-axis, .band-legend { color: #d0ddd8; }
+.band-readout { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.3rem; margin: 1.1rem 0 .5rem; }
+.band-year { font: 600 clamp(1.15rem, 2.4vw, 1.6rem) Georgia, serif; }
+.band-controls:not([hidden]) { display: flex; gap: .45rem; align-items: center; }
+.band-controls input { width: clamp(6.5rem, 16vw, 11rem); accent-color: #ffe095; }
+.band-controls button { background: #224a51; color: #fff; border: 1px solid #718783; font-size: 1.05rem; border-radius: .25rem; width: 2.5rem; min-height: 2.5rem; cursor: pointer; }
+.band-controls button:disabled { opacity: .55; cursor: default; }
+.band-controls :focus-visible, .band-place a:focus-visible { outline: 3px solid #ffdd84; outline-offset: 2px; }
+.band-axis, .band-row { display: grid; grid-template-columns: minmax(8rem, 22%) minmax(0,1fr) minmax(6rem,14%); gap: .65rem; align-items: center; }
+.band-axis { font-size: .8rem; padding: .4rem 0; }
+.band-ends { display: flex; justify-content: space-between; }
+.band-row { padding: .28rem 0; border-top: 1px solid var(--band-line); }
+.band-row.current-place { font-weight: 750; }
+.band-place { line-height: 1.25; }
+.band-row a { text-decoration-color: #799b94; text-underline-offset: .16em; }
+.band-amount, .band-axis>:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.band-strip { display: flex; align-items: stretch; height: clamp(1.25rem, 2.5vw, 1.55rem); gap: 1px; }
+.band-cell { min-width: 0; flex: 1; }
+.band-cell.chosen { outline: 2px solid #fff; outline-offset: -2px; }
+.tuition-bands:has(.band-controls:not([hidden])) .band-cell { cursor: pointer; }
+.level-0 { background-color: #456974; }
+.level-1 { background-color: #508c94; }
+.level-2 { background-color: #80bba6; }
+.level-3 { background-color: #cccf88; }
+.level-4 { background-color: #efb15e; }
+.no-fee { background: repeating-linear-gradient(135deg,#223d43 0 3px,#557176 3px 4px); }
+.band-legend { list-style: none; padding: 0; display: flex; gap: .3rem 1rem; flex-wrap: wrap; font-size: .8rem; }
+.band-legend li { display: flex; gap: .35rem; align-items: center; }
+.band-legend i { display: inline-block; width: .9rem; height: .9rem; }
+@media(max-width:680px) {
+  .band-axis, .band-row { grid-template-columns: minmax(4.2rem,26%) minmax(0,1fr) minmax(3.4rem,20%); gap: .33rem; }
+  .band-place, .band-amount { font-size: .83rem; }
+  .band-row { min-height: 1.9rem; }
+  .band-year { width: 100%; }
+}

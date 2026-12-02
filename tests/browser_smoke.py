@@ -1,6 +1,7 @@
 """Exercise the real tuition comparison and crawlable records in Chromium."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -17,6 +18,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def main():
+    data = json.loads((ROOT / "dist/data/edition.json").read_text())
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
@@ -54,6 +56,24 @@ def main():
                 page.get_by_role("link", name="Ontario tuition history").click()
                 assert page.locator("h1").inner_text() == "Education program tuition in Ontario"
                 assert page.locator("tbody tr").count() > 10
+                chart = page.locator("#tuition-bands")
+                chosen_index = int(chart.get_by_role("slider", name="Academic year").input_value())
+                prior_year = chart.get_attribute("data-years").split(",")[chosen_index - 1]
+                chart.get_by_role("slider", name="Academic year").focus()
+                page.keyboard.press("ArrowLeft")
+                assert prior_year in chart.locator(".band-year").inner_text()
+                assert "academic-year=" + prior_year.replace("/", "%2F") in page.url
+                chart.get_by_role("link", name="Canada", exact=True).click()
+                assert prior_year in page.locator(".band-year").inner_text()
+                page.goto(home + "records/law/ontario/?academic-year=2026%2F2027")
+                chart.get_by_role("slider", name="Academic year").wait_for()
+                expected_fee = data["tuition"]["Law"]["Ontario"]["2026/2027"]
+                assert f"${expected_fee:,}" in chart.locator(".current-place .band-amount").inner_text()
+                expected_year = chart.locator(".band-year").inner_text()
+                page.set_viewport_size({"width": 375, "height": 812})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.screenshot(path=str(screenshots / "law-tuition-bands.png"), full_page=True)
+                assert chart.locator(".band-year").inner_text() == expected_year
                 for width in [390, 320]:
                     page.set_viewport_size({"width": width, "height": 844})
                     page.goto(home)
@@ -71,6 +91,8 @@ def main():
                 assert "$" in static.locator("#income-output").inner_text()
                 static.get_by_role("link", name="Nova Scotia tuition history").click()
                 assert static.locator("tbody tr").count() > 10
+                assert static.locator(".current-place .band-amount").inner_text().startswith("$")
+                assert static.locator(".band-controls").is_hidden()
                 static.get_by_role("link", name="All records").click()
                 static.get_by_role("link", name="Sources and interpretation").click()
                 assert static.locator("h1").inner_text() == "How to read tuition and graduate income"
