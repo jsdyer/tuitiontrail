@@ -36,7 +36,7 @@ def main():
                 page.goto(home)
                 page.locator("#fees").wait_for()
                 default = page.locator("#tuition-output").inner_text()
-                assert "Nursing" in default and "Nova Scotia" in default and "British Columbia" in default
+                assert "All fields of study" in default and "Canada" in default and "British Columbia" in default
                 assert "$" in default
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 fees = page.locator("#fees")
@@ -51,7 +51,7 @@ def main():
                 assert fees.get_by_label("Field of study").input_value() == "Education"
                 assert fees.get_by_label("First place").input_value() == "Ontario"
                 assert fees.get_by_label("Academic year").input_value() == "2019/2020"
-                page.locator("summary").click()
+                page.get_by_text("See tuition history for these places", exact=True).click()
                 assert page.locator("#fee-history th").count() > 8
                 page.get_by_role("link", name="Ontario tuition history").click()
                 assert page.locator("h1").inner_text() == "Education program tuition in Ontario"
@@ -104,13 +104,20 @@ def main():
                 assert static.locator("#tuition-output").inner_text() == default
                 assert "$" in static.locator("#income-output").inner_text()
                 assert static.locator(".fee-bars").get_by_text("Ontario", exact=True).is_visible()
-                static.get_by_role("link", name="Nova Scotia tuition history").click()
+                static.locator(".college summary").click()
+                assert static.get_by_role("link", name="Find a college program on EduCanada").is_visible()
+                static.get_by_role("link", name="British Columbia tuition history").click()
                 assert static.locator("tbody tr").count() > 10
                 assert static.locator(".current-place .band-amount").inner_text().startswith("$")
                 assert static.locator(".band-controls").is_hidden()
                 static.get_by_role("link", name="All records").click()
                 static.get_by_role("link", name="Sources and interpretation").click()
                 assert static.locator("h1").inner_text() == "How to read tuition and graduate income"
+                page.goto(home)
+                prior = page.locator(".national-trend li a").nth(-2)
+                period = prior.locator("span").inner_text()
+                prior.click()
+                assert period in page.locator(".band-year").inner_text()
                 assert not errors, errors
                 browser.close()
         finally:

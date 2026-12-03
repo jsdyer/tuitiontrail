@@ -186,8 +186,29 @@ def national_overview(edition):
     if year is None:
         return "Compare annual tuition in Canada by province, field and academic year."
     amount, status = fee_label(series[year], year, edition["preliminary"])
-    return (f"Average tuition in Canada was {amount} CAD for full-time domestic undergraduates "
+    return (f"Average annual tuition in Canada was {amount} CAD for full-time domestic undergraduates "
             f"in {year}{status}." + annual_change(series, year, edition["preliminary"]))
+
+
+def national_trend(edition):
+    """Keep every displayed fee linked to its own year in the national record."""
+    series = edition["tuition"].get(ALL_FIELDS, {}).get("Canada", {})
+    years = sorted(y for y, value in series.items() if has_number(value))[-5:]
+    if not years:
+        return ""
+    scale = max(1, max(number(series[y]) for y in years))
+    rows = []
+    for year in years:
+        amount, status = fee_label(series[year], year, edition["preliminary"])
+        url = "./" + profile(ALL_FIELDS, "Canada") + "?" + urlencode({"academic-year": year})
+        width = 100 * number(series[year]) / scale
+        rows.append(f'<li><a href="{escape(url)}"><span>{escape(year)}</span>'
+                    f'<strong>{amount}{status}</strong>'
+                    f'<i aria-hidden="true" style="width:{width:.3f}%"></i></a></li>')
+    return ('<figure class="national-trend"><figcaption>Canadian degree tuition</figcaption>'
+            '<p>Annual average in current CAD. '
+            'Choose a year for the full record.</p><ol>' + ''.join(rows) + '</ol>'
+            + link(FEE_URL, "Statistics Canada table 37-10-0003-01") + '</figure>')
 
 
 def first_view(edition, settings):
@@ -198,7 +219,7 @@ def first_view(edition, settings):
     year = years[0]
     places = (left,right)
     cards = "".join('<div class="card"><span>'+escape(g)+'</span><strong>'+show(geos[g].get(year))+'</strong></div>' for g in places)
-    context = field+" · "+year+(" · preliminary" if year in edition["preliminary"] else "")+" · annual CAD"
+    context = ("All fields of study" if field == ALL_FIELDS else field)+" · "+year+(" · preliminary" if year in edition["preliminary"] else "")+" · annual CAD"
     first,second = [number(geos[g].get(year)) for g in places]
     difference = "A comparison requires published figures for both places."
     if first is not None and second is not None:
@@ -222,7 +243,8 @@ def first_view(edition, settings):
                             for field_name, place, label in shortcuts)
     regions = [(name, "./" + profile(ALL_FIELDS, name), values)
                for name, values in edition["tuition"].get(ALL_FIELDS, {}).items() if name != "Canada"]
-    return {"PROVINCE_FEES": fee_bars("Average tuition across all fields by province and territory", regions, edition["preliminary"]),
+    return {"NATIONAL_TREND": national_trend(edition),
+            "PROVINCE_FEES": fee_bars("Average tuition across all fields by province and territory", regions, edition["preliminary"]),
             "HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
 
 

@@ -68,3 +68,30 @@
 .fee-budget { max-width:65ch; margin-block:1rem; }
 .fee-budget input { width:6rem; padding:.4rem; font:inherit; }
 .fee-budget output { display:block; margin-top:.6rem; font-weight:650; color:var(--blue); }
+
+.national{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(20rem,1fr);align-items:center;gap:1.5rem}
+.national-trend{margin:0;padding:1rem 1.25rem;background:var(--sheet);border:1px solid var(--line)}
+.national-trend figcaption{font:700 1.4rem/1.2 Georgia,serif}
+.national .national-trend p,.national-trend>a{font-size:.92rem}
+.national-trend ol{list-style:none;margin:.75rem 0;padding:0;font-variant-numeric:tabular-nums}
+.national-trend li a{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.5rem;padding:.35rem 0;text-decoration:none}
+.national-trend strong{text-align:right}
+.national-trend span{text-decoration:underline;text-underline-offset:.16em}
+.national-trend i{grid-column:1/-1;display:block;margin-top:.25rem;height:.55rem;background:var(--blue)}
+.national-trend li:last-child i,.national-trend a:hover i,.national-trend a:focus-visible i{background:var(--rust)}
+@media(max-width:760px){
+  .national{display:block}
+  .national-trend{margin:1rem 0 0}
+  .national-trend li a{padding:.12rem 0}
+  .national-trend i{height:.34rem;margin-top:.08rem}
+  .national-trend{padding:.75rem}
+  .national h1{font-size:2rem}
+}
+@media(max-width:365px){
+  header nav.wrap{gap:.5rem}
+  header nav.wrap .brand{font-size:1.05rem}
+  header nav.wrap a{font-size:.82rem}
+  .national-trend ol{margin:.35rem 0}
+  .national-trend li a{font-size:.92rem}
+  .national-trend figcaption{font-size:1.16rem}
+}

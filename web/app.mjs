@@ -7,9 +7,10 @@ const el=(tag, value, cls) => {
   return node;
 };
 function anchor(path,label) {const a=el("a", label); a.href=path; return a;}
+const displayField = name => name === "Total, field of study" ? "All fields of study" : name;
 function select(form, name, list, preferred) {
   const input=form.elements[name];
-  input.replaceChildren(...list.map(key=>new Option(key,key)));
+  input.replaceChildren(...list.map(key=>new Option(name==="field" ? displayField(key) : key,key)));
   input.value=list.includes(preferred)?preferred:list[0];
   return input.value;
 }
@@ -36,7 +37,7 @@ function explorer(data,defaults) {
     const right=select(feeForm,"right",Object.keys(places),state.right);
     const years=yearsFor(places[left],places[right]);
     const y=select(feeForm,"year",years,state.year), a=places[left][y], b=places[right][y];
-    const context=f+" · "+y+(data.preliminary.includes(y)?" · preliminary":"")+" · annual CAD";
+    const context=displayField(f)+" · "+y+(data.preliminary.includes(y)?" · preliminary":"")+" · annual CAD";
     const body=document.querySelector("#tuition-output"),cards=el("div",null,"cards");
     const links=el("p",null,"result-links");
     for(const place of new Set([left,right])){

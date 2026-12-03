@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from records import annual_change, fee_bars, first_view, tuition_bands, write_records
+from records import annual_change, national_trend, fee_bars, first_view, tuition_bands, write_records
 from refresh import cell, insert, validate
 
 
@@ -94,6 +94,19 @@ class RecordsTests(unittest.TestCase):
         self.assertNotIn('Older', bars)
         self.assertNotIn('$900', bars)
         self.assertEqual(fee_bars("Compare", [], []), "")
+
+    def test_national_trend_links_only_published_years_and_keeps_flags(self):
+        values = {f"{y}/{y+1}": 4000 for y in range(2019, 2025)}
+        values.update({"2025/2026": [5000, "r"], "2026/2027": "x"})
+        data = {"tuition": {"Total, field of study": {"Canada": values}}, "preliminary": []}
+        chart = national_trend(data)
+        self.assertEqual(chart.count("academic-year="), 5)
+        self.assertIn("academic-year=2025%2F2026", chart)
+        self.assertIn("$5,000 (revised)", chart)
+        self.assertIn("width:80.000%", chart)
+        self.assertNotIn("2026/2027", chart)
+        self.assertNotIn("2019/2020", chart)
+        self.assertEqual(national_trend({"tuition": {}}), "")
 
     def test_first_view_uses_source_and_new_settings(self):
         settings = dict(self.settings, field="Education", left="Ontario", right="Alberta")
