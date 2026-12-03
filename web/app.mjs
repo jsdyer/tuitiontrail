@@ -30,6 +30,20 @@ function table(headers, rows, caption) {
 }
 function explorer(data,defaults) {
   const feeForm=document.querySelector("#fees"), incomeForm=document.querySelector("#income");
+  // Keep the controls and their results together above the five-year history on
+  // phones. Move the figure itself so reading and keyboard order follow the layout.
+  const trend=document.querySelector(".national-trend");
+  if (trend) {
+    const phone=window.matchMedia("(max-width:760px)");
+    const hero=trend.parentElement;
+    const comparison=document.querySelector("#tuition-comparison");
+    const placeTrend=()=>{
+      if(phone.matches) comparison.after(trend);
+      else hero.append(trend);
+    };
+    phone.addEventListener("change",placeTrend);
+    placeTrend();
+  }
   const state={...defaults};
   function render(){
     const f=select(feeForm,"field",Object.keys(data.tuition),state.field), places=data.tuition[f];

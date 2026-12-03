@@ -81,17 +81,12 @@
 .national-trend li:last-child i,.national-trend a:hover i,.national-trend a:focus-visible i{background:var(--rust)}
 @media(max-width:760px){
   .national{display:block}
-  .national-trend{margin:1rem 0 0}
-  .national-trend li a{padding:.12rem 0}
-  .national-trend i{height:.34rem;margin-top:.08rem}
-  .national-trend{padding:.75rem}
+  .national-trend{margin:1rem 0 1.25rem;padding:.9rem}
   .national h1{font-size:2rem}
 }
 @media(max-width:365px){
   header nav.wrap{gap:.5rem}
   header nav.wrap .brand{font-size:1.05rem}
   header nav.wrap a{font-size:.82rem}
-  .national-trend ol{margin:.35rem 0}
-  .national-trend li a{font-size:.92rem}
   .national-trend figcaption{font-size:1.16rem}
 }

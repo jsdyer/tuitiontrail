@@ -93,11 +93,21 @@ def main():
                     page.goto(home)
                     fees.wait_for()
                     assert fees.bounding_box()["y"] < 844
+                    assert page.locator("#tuition-comparison + .national-trend").count() == 1
+                    # Check a wider fallback font after the first paint, as on Linux runners.
+                    alternate = page.add_style_tag(content="body,h1,h2 {font-family: DejaVu Sans, sans-serif; letter-spacing:.03em}")
+                    page.evaluate("document.fonts.ready")
+                    assert fees.bounding_box()["y"] < 844
+                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                    alternate.evaluate("node => node.remove()")
                     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                     fees.get_by_label("First place").select_option("Ontario")
                     assert "Ontario" in page.locator("#tuition-output").inner_text()
                     if width == 390:
                         page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.set_viewport_size({"width": 1280, "height": 960})
+                page.locator(".national > .national-trend").wait_for()
+                assert page.locator(".national-trend").count() == 1
                 offline = browser.new_context(java_script_enabled=False)
                 static = offline.new_page()
                 static.goto(home)
