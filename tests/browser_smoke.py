@@ -74,6 +74,20 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "law-tuition-bands.png"), full_page=True)
                 assert chart.locator(".band-year").inner_text() == expected_year
+                page.locator(".fee-budget summary").click()
+                duration = page.get_by_label("Years of study")
+                output = page.locator(".fee-budget output")
+                duration.fill("3")
+                assert f"${3 * expected_fee:,}" in output.inner_text()
+                assert "preliminary" in output.inner_text()
+                chart.locator("[data-previous]").click()
+                prior_fee = data["tuition"]["Law"]["Ontario"]["2025/2026"]
+                assert f"${3 * prior_fee:,}" in output.inner_text()
+                duration.fill("1.5")
+                assert "whole number" in output.inner_text()
+                page.get_by_role("link", name="Compare tuition by field in Ontario").click()
+                assert page.locator(".fee-bars").get_by_text("Law", exact=True).is_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 for width in [390, 320]:
                     page.set_viewport_size({"width": width, "height": 844})
                     page.goto(home)
@@ -89,6 +103,7 @@ def main():
                 static.goto(home)
                 assert static.locator("#tuition-output").inner_text() == default
                 assert "$" in static.locator("#income-output").inner_text()
+                assert static.locator(".fee-bars").get_by_text("Ontario", exact=True).is_visible()
                 static.get_by_role("link", name="Nova Scotia tuition history").click()
                 assert static.locator("tbody tr").count() > 10
                 assert static.locator(".current-place .band-amount").inner_text().startswith("$")

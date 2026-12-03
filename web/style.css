@@ -59,3 +59,12 @@
   .band-row { min-height: 1.9rem; }
   .band-year { width: 100%; }
 }
+
+.fee-bars ul { list-style:none; padding:0; margin:1rem 0; }
+.fee-bars li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.28rem .7rem; margin:.85rem 0; }
+.fee-bars strong { font-variant-numeric:tabular-nums; }
+.fee-bars li span { grid-column:1/-1; height:.5rem; background:#e7ebe7; }
+.fee-bars i { display:block; height:100%; background:var(--blue); }
+.fee-budget { max-width:65ch; margin-block:1rem; }
+.fee-budget input { width:6rem; padding:.4rem; font:inherit; }
+.fee-budget output { display:block; margin-top:.6rem; font-weight:650; color:var(--blue); }

@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from records import annual_change, first_view, tuition_bands, write_records
+from records import annual_change, fee_bars, first_view, tuition_bands, write_records
 from refresh import cell, insert, validate
 
 
@@ -81,6 +81,19 @@ class RecordsTests(unittest.TestCase):
         self.assertIn('href="../../../records/law/new-place/#tuition-bands"', chart)
         self.assertNotIn("records/law/no-published-amount/", chart)
         self.assertEqual(tuition_bands("Law", {}, None, None, [], "../"), "")
+
+    def test_bars_use_one_year_and_keep_zero_flags_and_new_places(self):
+        series = [("Older", "/older/", {"2020/2021": 900, "2021/2022": "x"}),
+                  ("New place", "/new/", {"2021/2022": 0}),
+                  ("Flagged", "/flag/", {"2021/2022": [500, "E"]})]
+        bars = fee_bars("Compare", series, ["2021/2022"])
+        self.assertIn("2021/2022 (preliminary)", bars)
+        self.assertIn('$500 (E)', bars)
+        self.assertIn('href="/new/"', bars)
+        self.assertIn('$0', bars)
+        self.assertNotIn('Older', bars)
+        self.assertNotIn('$900', bars)
+        self.assertEqual(fee_bars("Compare", [], []), "")
 
     def test_first_view_uses_source_and_new_settings(self):
         settings = dict(self.settings, field="Education", left="Ontario", right="Alberta")

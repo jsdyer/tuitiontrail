@@ -11,6 +11,30 @@ for (const chart of document.querySelectorAll(".tuition-bands")) {
   const url = new URL(location.href);
   const initial = years.indexOf(url.searchParams.get("academic-year"));
 
+  const budget = document.querySelector(".fee-budget");
+  function updateBudget() {
+    if (!budget) return;
+    const cell = chart.querySelector(".current-place .chosen");
+    const yearsOfStudy = budget.querySelector("input").valueAsNumber;
+    const rate = Number(cell?.dataset.rate);
+    const total = rate * yearsOfStudy;
+    const period = years[Number(timeline.value)] + cell.dataset.status;
+    const output = budget.querySelector("output");
+    if (!Number.isSafeInteger(rate)) {
+      output.textContent = "No estimate for " + period + ". Choose a year with a usable published fee.";
+    } else if (!Number.isSafeInteger(yearsOfStudy) || yearsOfStudy < 1 || !Number.isSafeInteger(total)) {
+      output.textContent = "Enter a positive whole number of years in range.";
+    } else {
+      const cad = value => "$" + value.toLocaleString("en-CA");
+      output.textContent = period + " annual rate of " + cad(rate) + " × " + yearsOfStudy +
+        (yearsOfStudy === 1 ? " year" : " years") + " = " + cad(total) + " CAD in tuition alone.";
+    }
+  }
+  if (budget) {
+    budget.hidden = false;
+    budget.querySelector("input").addEventListener("input", updateBudget);
+  }
+
   function selectYear(index, share) {
     const year = years[index];
     timeline.value = index;
@@ -32,6 +56,7 @@ for (const chart of document.querySelectorAll(".tuition-bands")) {
         link.href = destination.href;
       }
     }
+    updateBudget();
     if (share) {
       url.searchParams.set("academic-year", year);
       history.replaceState(null, "", url);

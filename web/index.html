@@ -1,13 +1,14 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Undergraduate tuition costs in Canada by province and field · Tuition Trail</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}</head>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Average undergraduate tuition in Canada by field and province · Tuition Trail</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to comparison</a>
 <header><nav class="wrap"><a class="brand" href="./">{{TITLE}}</a><a href="./records/">Browse records</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav></header>
-<main class="wrap" id="main"><section class="hero"><h1>What does tuition cost across Canada?</h1><p>{{DESCRIPTION}} Budget separately for compulsory fees, books and housing.</p><p class="result-links">{{HOME_LINKS}}</p></section>
+<main class="wrap" id="main"><section class="hero"><h1>How much is tuition in Canada?</h1><p>{{DESCRIPTION}} Check your school’s fee schedule for a specific degree or college diploma. Budget separately for compulsory fees, books and housing.</p><p class="result-links">{{HOME_LINKS}}</p></section>
 <section class="panel" aria-labelledby="tuition-title"><h2 id="tuition-title">Compare undergraduate tuition</h2>
 <form id="fees" hidden><label>Field of study<select name="field"></select></label><label>First place<select name="left"></select></label><label>Second place<select name="right"></select></label><label>Academic year<select name="year"></select></label></form>
 <div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div>
 <p class="note">Fees are enrolment-weighted averages in current Canadian dollars, before financial aid. Nova Scotia, Québec and Newfoundland and Labrador can charge different rates by student residency. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301">Tuition table and notes</a></p>
 <details><summary>See tuition history for these places</summary><div id="fee-history">{{FEE_HISTORY}}</div></details>
 </section>
+{{PROVINCE_FEES}}
 <section class="panel" aria-labelledby="income-title" id="graduate-income"><h2 id="income-title">What did earlier graduates earn?</h2><p>Follow an undergraduate degree cohort from graduation through its second, fifth and tenth years. This table uses broad fields. Health and related fields includes programs beyond nursing.</p>
 <form id="income" hidden><label>Graduate field<select name="incomeField"></select></label><label>Place of study<select name="incomePlace"></select></label><label>Graduation year<select name="cohort"></select></label></form>
 <div id="income-output" aria-live="polite">{{INCOME_RESULT}}</div>

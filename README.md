@@ -14,6 +14,10 @@ The homepage opens with the latest published Canada-wide average for domestic un
 
 The tuition bands on field and place records show all source geographies. The shared dollar bands use the highest published fee for that field across all years, rounded up in $500 increments per band. Hatching marks missing or undisclosed fees. The selected year and exact amounts are built into the HTML and the year slider updates the shareable address in the browser. Annual Canadian undergraduate fees cover full-time domestic students. Law tuition excludes compulsory fees and living costs.
 
+The homepage bars compare all-field averages for the latest year with a published regional fee. Each place page compares individual fields in its latest year with a published field fee. Only values published for the displayed year enter the bars. Older records remain in the history tables. Links open the underlying records and the chart identifies the Statistics Canada source.
+
+On field and place histories, expand **Estimate tuition for several years** and enter a duration. The estimate multiplies the selected academic year's published annual fee by that duration, holding the fee constant. It excludes other costs and makes no prediction about future fees. The calculator skips suppressed, missing and caution-flagged amounts. Duration stays in the browser and is omitted from shared links.
+
 Each tuition history compares consecutive published amounts in current CAD. A missing prior year, a suppressed figure or a caution flag leaves the change blank. Copy citation includes the academic years, geography, population, table link and permanent record address. Read citation also works without JavaScript.
 
 To publish a chart, add a matching field and place pair to `previewProfiles` in `web/settings.json`. A build regenerates the PNG from the same annual figures as the table. The chart leaves gaps between nonconsecutive observations. The page uses this image for its visible figure and sharing preview.

@@ -112,7 +112,10 @@ def tuition_bands(field, places, selected, year, preliminary, prefix):
             level = "no-fee" if amount is None else "level-" + str(min(4, amount // step))
             display = show(value)
             classes = level + (" chosen" if y == year else "")
-            cells.append(f'<span class="band-cell {classes}" data-index="{index}" data-amount="{display}" '
+            usable = comparable_amount(value)
+            rate = f' data-rate="{usable}"' if usable is not None else ""
+            status = fee_label(value, y, preliminary)[1]
+            cells.append(f'<span class="band-cell {classes}" data-index="{index}" data-amount="{display}"{rate} data-status="{escape(status)}" '
                          f'title="{escape(name)} · {escape(y)} · {display}"></span>')
         rows.append(f'<div class="band-row {short}"><span class="band-place">{linked}</span>'
                     f'<span class="band-strip" aria-hidden="true">{"".join(cells)}</span>'
@@ -143,13 +146,47 @@ def tuition_bands(field, places, selected, year, preliminary, prefix):
             + link(FEE_URL, "Statistics Canada table 37-10-0003-01") + '</section>')
 
 
+def fee_bars(heading, series, preliminary):
+    """Link each bar to the evidence for one common year, including flagged amounts."""
+    year = max((y for _, _, values in series for y, v in values.items() if has_number(v)), default=None)
+    if year is None:
+        return ""
+    rows = [(label, path, values[year]) for label, path, values in series if has_number(values.get(year))]
+    scale = max(1, max(number(value) for _, _, value in rows))
+    bars = []
+    for label, path, value in sorted(rows, key=lambda row: (-number(row[2]), row[0])):
+        width = 100 * number(value) / scale
+        amount, status = fee_label(value, year, preliminary)
+        if year in preliminary:
+            status = ""
+        bars.append(f'<li>{link(path, label)}<strong>{amount}{status}</strong>'
+                    f'<span aria-hidden="true"><i style="width:{width:.3f}%"></i></span></li>')
+    period = year + (" (preliminary)" if year in preliminary else "")
+    return ('<section class="panel fee-bars"><h2>' + escape(heading) + '</h2>'
+            + '<p>' + escape(period) + ' · Average annual tuition in CAD for full-time domestic undergraduates. '
+            'Only published amounts for this year appear. Select a name for the full history.</p>'
+            + '<ul>' + ''.join(bars) + '</ul><p class="note">'
+            + link(FEE_URL, "Statistics Canada table 37-10-0003-01") + '</p></section>')
+
+
+def budget(place):
+    return ('<details class="fee-budget" hidden><summary>Estimate tuition for several years</summary>'
+            '<p>Choose how many years to budget for. This example holds the selected annual average in '
+            + escape(place) + ' constant. Move the year slider below to change the starting fee.</p>'
+            '<label>Years of study <input type="number" min="1" step="1" value="1" inputmode="numeric"></label>'
+            '<output aria-live="polite"></output>'
+            '<p class="note">Your institution sets the actual fees and program length. Allow separately for fee changes, '
+            'compulsory charges, books and living costs. Financial aid can reduce what you pay.</p>'
+            + link(FEE_URL, "Check the annual rate at Statistics Canada") + '</details>')
+
+
 def national_overview(edition):
     series = edition["tuition"].get(ALL_FIELDS, {}).get("Canada", {})
     year = max((y for y, value in series.items() if has_number(value)), default=None)
     if year is None:
         return "Compare annual tuition in Canada by province, field and academic year."
     amount, status = fee_label(series[year], year, edition["preliminary"])
-    return (f"Across Canada, domestic undergraduates averaged {amount} CAD in tuition "
+    return (f"Average tuition in Canada was {amount} CAD for full-time domestic undergraduates "
             f"in {year}{status}." + annual_change(series, year, edition["preliminary"]))
 
 
@@ -183,7 +220,10 @@ def first_view(edition, settings):
     ) if published(edition["tuition"].get(field_name, {}).get(place, {}))]
     home_links = " · ".join(link("./" + profile(field_name, place), label)
                             for field_name, place, label in shortcuts)
-    return {"HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
+    regions = [(name, "./" + profile(ALL_FIELDS, name), values)
+               for name, values in edition["tuition"].get(ALL_FIELDS, {}).items() if name != "Canada"]
+    return {"PROVINCE_FEES": fee_bars("Average tuition across all fields by province and territory", regions, edition["preliminary"]),
+            "HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
 
 
 def write_records(stage, tool, edition, preview_profiles=()):
@@ -250,8 +290,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
                         else "domestic undergraduates studying " + field.lower())
             if field == "Other, field of study":
                 students = "domestic undergraduates in the other fields of study category"
-            desc = (f"In {place}, {students} averaged {current} CAD in tuition "
-                    f"for {last}{pr}." + annual_change(years, last, prelim))
+            desc = (f"In {last}{pr}, full-time {students} in {place} averaged {current} CAD in annual tuition." + annual_change(years, last, prelim))
             comparison = []
             if place != "Canada":
                 country = places.get("Canada", {}).get(last)
@@ -291,7 +330,8 @@ def write_records(stage, tool, edition, preview_profiles=()):
                               + link("../../../" + profile(ALL_FIELDS, place), "See the average for all fields in " + place)
                               + '.</p>') if published(tuition.get(ALL_FIELDS, {}).get(place, {})) else ""
             bands = tuition_bands(field, places, place, last, prelim, "../../../")
-            body=(population+context+bands+note+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
+            fields_link = '<p>' + link("../../places/"+slug(place)+"/", "Compare tuition by field in "+place) + '</p>'
+            body=(population+context+fields_link+budget(place)+bands+note+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):
@@ -303,6 +343,9 @@ def write_records(stage, tool, edition, preview_profiles=()):
         desc=f"Compare published Canadian undergraduate tuition for {field.lower()} in {len(available)} geographic areas. Each row identifies the most recent year with an amount."
         latest = max((y for ys in available.values() for y, value in ys.items() if has_number(value)), default=None)
         bands = tuition_bands(field, places, None, latest, prelim, "../../")
+        if field == ALL_FIELDS:
+            title = "Average undergraduate tuition by province and territory"
+            desc = national_overview(edition)
         if field == "Law":
             title = "Annual law school tuition in Canada by province"
             national = places.get("Canada", {}).get(latest)
@@ -314,9 +357,18 @@ def write_records(stage, tool, edition, preview_profiles=()):
 
     for place,records in regions.items():
         rows=[(field,[amount,escape(year+(" (p)" if year in prelim else "")),link("../../../"+path,"History")]) for field,path,amount,year in records]
-        save("records/places/"+slug(place)+"/","Canadian undergraduate tuition in "+place,
-             f"Browse the latest published tuition averages and complete histories for {len(rows)} study fields or totals in {place}.",
-             '<section class="panel">'+table("Latest available average · current CAD · (p) preliminary",["Field","Tuition","Year","Series"],rows)+tuition_notes+'</section>')
+        fields = [(field, "../../../"+path, tuition[field][place])
+                  for field, path, _, _ in records if field != ALL_FIELDS]
+        bars = fee_bars("Compare fields in the same academic year", fields, prelim)
+        overview = tuition.get(ALL_FIELDS, {}).get(place, {})
+        latest = max((y for y, v in overview.items() if has_number(v)), default=None)
+        desc = "Compare annual undergraduate tuition by field and follow each fee over time."
+        if latest:
+            amount, status = fee_label(overview[latest], latest, prelim)
+            desc = (f"Across all fields in {place}, full-time domestic undergraduates averaged {amount} CAD "
+                    f"in {latest}{status}. " + desc)
+        save("records/places/"+slug(place)+"/","Undergraduate tuition by field in "+place, desc,
+             bars+'<section class="panel">'+table("Latest available average · current CAD · (p) preliminary",["Field","Tuition","Year","Series"],rows)+tuition_notes+'</section>')
 
     years = sorted({y for places in tuition.values() for series in places.values() for y in series}, reverse=True)
     year_links = []
