@@ -20,6 +20,42 @@
     [
       "Total, field of study",
       "Canada"
+    ],
+    [
+      "Medicine",
+      "Alberta"
+    ],
+    [
+      "Medicine",
+      "Saskatchewan"
+    ],
+    [
+      "Engineering",
+      "British Columbia"
+    ],
+    [
+      "Engineering",
+      "Alberta"
+    ],
+    [
+      "Law",
+      "Ontario"
+    ],
+    [
+      "Law",
+      "Manitoba"
+    ],
+    [
+      "Law",
+      "British Columbia"
+    ],
+    [
+      "Law",
+      "Alberta"
+    ],
+    [
+      "Veterinary medicine",
+      "Prince Edward Island"
     ]
   ]
 }

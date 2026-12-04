@@ -72,6 +72,16 @@ def fee_label(cell, year, preliminary):
     return amount, " (revised)" if flag == "r" else ""
 
 
+def national_gap(local, national):
+    here, canada = comparable_amount(local), comparable_amount(national)
+    if here is None or canada is None:
+        return ""
+    delta = here - canada
+    if delta == 0:
+        return " (equal to the local average)"
+    return f' (local tuition was ${abs(delta):,} {"higher" if delta > 0 else "lower"})'
+
+
 def annual_change(years, year, preliminary):
     start = int(year[:4])
     prior = f"{start - 1}/{start}"
@@ -304,6 +314,8 @@ def write_records(stage, tool, edition, preview_profiles=()):
                 title = f"Annual law school tuition in {place}"
             elif field == "Other, field of study":
                 title = f"Tuition fees for other fields of study in {place}"
+            elif field == "Medicine":
+                title = f"Medical school tuition in {place}"
             elif field == "Education":
                 title = f"Education program tuition in {place}"
             else:
@@ -312,14 +324,14 @@ def write_records(stage, tool, edition, preview_profiles=()):
                         else "domestic undergraduates studying " + field.lower())
             if field == "Other, field of study":
                 students = "domestic undergraduates in the other fields of study category"
-            desc = (f"In {last}{pr}, full-time {students} in {place} averaged {current} CAD in annual tuition." + annual_change(years, last, prelim))
+            desc = (f"Annual tuition averaged {current} CAD in {place} in {last}{pr} for full-time {students}." + annual_change(years, last, prelim))
             comparison = []
             if place != "Canada":
                 country = places.get("Canada", {}).get(last)
                 if has_number(country):
                     comparison.append(link("../../../" + profile(field, "Canada"), "Canada average")
                                       + (" across all fields was " if field == ALL_FIELDS else " for the same field was ")
-                                      + show(country))
+                                      + show(country) + national_gap(years[last], country))
             if field != ALL_FIELDS:
                 overall = tuition.get(ALL_FIELDS, {}).get(place, {}).get(last)
                 if has_number(overall):
@@ -353,7 +365,10 @@ def write_records(stage, tool, edition, preview_profiles=()):
                               + '.</p>') if published(tuition.get(ALL_FIELDS, {}).get(place, {})) else ""
             bands = tuition_bands(field, places, place, last, prelim, "../../../")
             fields_link = '<p>' + link("../../places/"+slug(place)+"/", "Compare tuition by field in "+place) + '</p>'
-            body=(population+context+fields_link+budget(place)+bands+note+'<section class="panel"><h2>Annual tuition history</h2><p>'+link("../../../?"+compare,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
+            comparison_url = "../../../?" + compare + "#tuition-comparison"
+            actions = ('<p>' + link(comparison_url, "Compare two places") + ' · '
+                       + link("#annual-history", "See fees by year") + '</p>')
+            body=(population+context+actions+fields_link+budget(place)+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):

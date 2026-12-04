@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from records import annual_change, national_trend, fee_bars, first_view, tuition_bands, write_records
+from records import national_gap, annual_change, national_trend, fee_bars, first_view, tuition_bands, write_records
 from refresh import cell, insert, validate
 
 
@@ -34,6 +34,13 @@ class RecordsTests(unittest.TestCase):
         cls.data = json.loads((ROOT / "web/data/edition.json").read_text())
         cls.settings = json.loads((ROOT / "web/settings.json").read_text())
         cls.tool = json.loads((ROOT / "tool.json").read_text())
+
+    def test_national_gap_respects_flags_and_direction(self):
+        self.assertIn("$100 higher", national_gap([200, "p"], 100))
+        self.assertIn("$100 lower", national_gap(0, [100, "r"]))
+        self.assertIn("equal", national_gap(100, 100))
+        self.assertEqual("", national_gap([200, "E"], 100))
+        self.assertEqual("", national_gap(200, "x"))
 
     def test_amounts_and_unpublished_source_flags(self):
         base = {"SCALAR_FACTOR": "units", "STATUS": "", "SYMBOL": "", "VALUE": "0"}
@@ -131,6 +138,9 @@ class RecordsTests(unittest.TestCase):
             self.assertIn(f'property="og:image" content="{prefix}{chosen}tuition-history.png"', page)
             self.assertIn('<img src="tuition-history.png"', page)
             self.assertIn('Copy tuition citation', page)
+            self.assertIn('#tuition-comparison">Compare two places', page)
+            self.assertIn('href="#annual-history"', page)
+            self.assertIn('id="annual-history"', page)
             self.assertIn('37-10-0003-01', page)
             self.assertNotIn('property="og:image"', (stage / "records/education/ontario/index.html").read_text())
             def local(path):

@@ -18,6 +18,8 @@ The homepage bars compare all-field averages for the latest year with a publishe
 
 On field and place histories, expand **Estimate tuition for several years** and enter a duration. The estimate multiplies the selected academic year's published annual fee by that duration, holding the fee constant. It excludes other costs and makes no prediction about future fees. The calculator skips suppressed, missing and caution-flagged amounts. Duration stays in the browser and is omitted from shared links.
 
+The opening comparison shows the dollar gap from the Canadian average for the same field and year when both amounts are comparable. Use **Compare two places** to change either location or **See fees by year** for the full table.
+
 Each tuition history compares consecutive published amounts in current CAD. A missing prior year, a suppressed figure or a caution flag leaves the change blank. Copy citation includes the academic years, geography, population, table link and permanent record address. Read citation also works without JavaScript.
 
 To publish a chart, add a matching field and place pair to `previewProfiles` in `web/settings.json`. A build regenerates the PNG from the same annual figures as the table. The chart leaves gaps between nonconsecutive observations. The page uses this image for its visible figure and sharing preview.
