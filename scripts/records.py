@@ -289,7 +289,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
              '<title>'+escape(search_title or title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
              '<meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(desc,quote=True)+'">'
              '<link rel="icon" type="image/svg+xml" href="'+prefix+'tuition.svg"><link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
-             '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+link(prefix,"Tuition Trail")+' '+link(prefix+"records/","All records")+'</nav></header>'
+             '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+'<a class="brand" href="'+prefix+'">Tuition Trail</a>'+' '+link(prefix+"records/","All records")+'</nav></header>'
              '<main class="wrap" id="main"><div class="hero"><h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p></div>'+body+
              '<footer><p>Statistics Canada · Source files checked '+stamp+' · '+link(LICENCE,"Open Licence")+' · '+link("https://coolcode.ca/wagewindow/","Wage Window")+'</p></footer></main></body></html>')
         target=stage/path/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(doc)
