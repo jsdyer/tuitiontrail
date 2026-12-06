@@ -8,6 +8,7 @@ import tempfile
 import threading
 
 from playwright.sync_api import sync_playwright
+from revenue_browser import check_revenue
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -131,6 +132,9 @@ def main():
                 period = prior.locator("span").inner_text()
                 prior.click()
                 assert period in page.locator(".band-year").inner_text()
+                for width in (320,1200):
+                    page.set_viewport_size({"width":width,"height":850})
+                    check_revenue(page,home)
                 assert not errors, errors
                 browser.close()
         finally:

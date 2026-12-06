@@ -94,3 +94,33 @@
 .seat-note { max-width:46rem; padding:.9rem 1.25rem; margin-block:1rem; border-inline-start:.35rem solid var(--rust); background:var(--sheet) }
 .seat-note h2 { margin-top:0 }
 .seat-note p:last-child { margin-bottom:0 }
+
+/* University accounts. Every bar shares a zero line so losses extend left. */
+.ledger .selectors,.ledger .business,#places{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.75rem}
+.ledger .examples{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.ledger button{min-height:2.75rem;white-space:normal;text-align:left}
+.ledger button[aria-pressed=true]{outline:3px solid var(--rust);outline-offset:2px}
+.ledger .streams{list-style:none;padding:0;max-width:48rem}
+.streams li{display:grid;grid-template-columns:1fr auto;gap:.3rem .65rem;margin:.85rem 0;align-items:center;font-variant-numeric:tabular-nums}
+.streams li small{text-align:right;color:var(--muted)}
+.streams .scale{position:relative;height:.72rem;background:#e6e4dc;border-radius:2px}
+.streams .scale:after{content:"";position:absolute;left:var(--zero,20%);width:1px;top:-.22rem;bottom:-.22rem;background:var(--ink)}
+.streams i{position:absolute;height:100%;background:var(--blue)}
+.streams li:first-child i{background:#067063}
+.streams .loss{background:var(--rust)}
+.ledger .business div{padding:1rem;background:#f0ece3;border-left:4px solid var(--rust)}
+.ledger .business strong{display:block;font-size:clamp(1rem,4vw,1.65rem);overflow-wrap:anywhere}
+.ledger #message:empty{display:none}
+main:has(.ledger) .hero h1{font-size:clamp(1.8rem,4vw,3rem);max-width:36ch}
+main:has(.ledger) .hero p{max-width:86ch}
+.ledger button{font:inherit;font-weight:600;padding:.48rem .75rem;border:1px solid #87a6ab;background:#edf4f3;color:var(--blue);border-radius:.32rem;cursor:pointer}
+.ledger button:hover,.ledger button[aria-pressed=true]{background:var(--blue);color:white}
+.ledger #message{border-left:4px solid #067063;padding:.8rem;background:#edf4f3;font-weight:650}
+.ledger-controls{margin-bottom:1rem}
+.ledger .streams small{text-align:right}
+@media(min-width:54rem){
+ .ledger[aria-labelledby=mix]{display:grid;grid-template-columns:minmax(17rem,2fr) minmax(0,3fr);column-gap:2rem;align-items:start}
+ .ledger-chart{grid-column:2;grid-row:1/3}
+ .ledger-business{grid-column:1}
+ .ledger .business strong{font-size:1.3rem}
+}

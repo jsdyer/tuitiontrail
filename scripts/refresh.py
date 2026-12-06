@@ -1,4 +1,4 @@
-"""Build one verified edition from two Statistics Canada full-table CSV downloads."""
+"""Build one verified edition from three Statistics Canada full-table CSV downloads."""
 import argparse
 import csv
 from datetime import datetime, timezone
@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+REVENUE = "37100026"
 FEES = "37100003"
 INCOME = "37100287"
 TARGET = ROOT / "web/data/edition.json"
@@ -112,7 +113,53 @@ def earnings(path):
     return data, units.pop()
 
 
+# Use only disjoint top-level categories in the mix. Business and tuition
+# subcategories are details of those amounts and must never be added again.
+SOURCES = {
+    "fees": "Tuition and other fees", "local": "Non-federal", "federal": "Federal",
+    "investment": "Investment", "grants": "Total grants", "donations": "Total donations",
+    "other": "Other types of revenues",
+}
+REVENUE_FIELDS = {
+    **SOURCES, "total": "Total revenues", "credit": "Credit course tuition",
+    "gifts": "Donations made by business enterprises", "awards": "Grants made by business enterprises",
+}
+
+
+def revenue(path):
+    fields = {name: key for key, name in REVENUE_FIELDS.items()}
+    result = {}
+    with ZipFile(path) as archive:
+        source_meta(archive, REVENUE)
+        for row in csv_rows(archive, REVENUE):
+            key = fields.get(row["Types of revenues"])
+            if not key or row["Types of universities"] != "Total universities" or row["Types of funds"] != "Total funds":
+                continue
+            if (row["UOM"] != "Dollars" or row["SCALAR_FACTOR"] != "thousands"
+                    or row["STATUS"] or row["SYMBOL"] or not row["VALUE"]):
+                raise ValueError("Review missing, flagged or rescaled university revenues")
+            values = result.setdefault(row["GEO"], {}).setdefault(row["REF_DATE"], {})
+            insert(values, key, int(row["VALUE"]) * 1000)
+    return validate_revenue(result)
+
+
+def validate_revenue(data):
+    national = data.get("Canada", {})
+    if not national or len(data) < 11:
+        raise ValueError("Missing university revenue coverage")
+    for place, years in data.items():
+        if not place or not years or max(national) not in years or not years.keys() <= national.keys():
+            raise ValueError(f"Review university revenue coverage for {place}")
+        for year, row in years.items():
+            if (not re.fullmatch(r"[0-9]{4}/[0-9]{4}", year) or row.keys() != REVENUE_FIELDS.keys()
+                    or any(type(x) is not int for x in row.values()) or row["total"] <= 0
+                    or abs(sum(row[k] for k in SOURCES) - row["total"]) > 4000):
+                raise ValueError(f"Review revenue breakdown in {place}, {year}")
+    return data
+
+
 def validate(edition):
+    validate_revenue(edition["revenue"])
     tuition, outcomes = edition["tuition"], edition["earnings"]
     if not all(any(has_number(v) for v in tuition.get("Nursing", {}).get(g, {}).values())
                for g in ["Nova Scotia", "British Columbia"]):
@@ -134,24 +181,28 @@ def validate(edition):
 def collect(files, when):
     tuition, preliminary = fees(files / (FEES + ".zip"))
     income, units = earnings(files / (INCOME + ".zip"))
-    return validate({"checked_at": when, "tuition": tuition, "preliminary": preliminary,
+    return validate({"revenue": revenue(files / (REVENUE + ".zip")), "revenue_checked_at": when,
+                     "checked_at": when, "tuition": tuition, "preliminary": preliminary,
                      "earnings": income, "income_units": units})
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source-dir", type=Path, help="Use the two official table ZIPs already downloaded")
+    parser.add_argument("--source-dir", type=Path, help="Use the three official table ZIPs already downloaded")
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
         directory = args.source_dir or Path(temp)
         if not args.source_dir:
-            for product in [FEES, INCOME]:
+            for product in [FEES, INCOME, REVENUE]:
                 download(product, directory / (product + ".zip"))
         checked = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         edition = collect(directory, checked)
         # Truncated upstream releases must not silently roll back our coverage.
         if TARGET.exists():
             previous = json.loads(TARGET.read_text())
+            for place, years in previous.get("revenue", {}).items():
+                if not years.keys() <= edition["revenue"].get(place, {}).keys():
+                    raise ValueError(f"Source lost university revenue years in {place}")
             for key in ("tuition", "earnings"):
                 for field, geos in previous[key].items():
                     for geo, years in geos.items():

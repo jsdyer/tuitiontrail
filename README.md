@@ -4,6 +4,8 @@
 
 <!-- coolcode:guide -->
 Open a field or place record and move through the tuition bands one academic year at a time. Each row shows the fee in current Canadian dollars. Start with Ontario education or compare the cost of one year of law school across Canada. Place links carry the selected year into the next fee history. The graduate-income comparison uses earlier Canadian undergraduate degree cohorts and broader fields, each labelled with the graduation year and constant-dollar basis.
+
+Where does university money come from? Explore $100 of revenue for Canada or one province or territory. Switch to 2008/2009 to see how investment losses pull the total down. Compare business grants with donations in the same year.
 <!-- /coolcode:guide -->
 
 The homepage opens with the latest published Canada-wide average for domestic undergraduate tuition. Each available field and place record links to benchmarks for its own academic year, so Ontario education students can compare the same field across Canada and tuition across all Ontario fields. The interactive comparison opens with all fields in Canada and British Columbia. The national chart links the five latest published annual fees to the matching year in the source-backed record. [Survey coverage](https://www.statcan.gc.ca/en/statistical-programs/document/3123_D1_V16) includes degrees at publicly funded universities and degree-granting colleges. Visitors looking for diplomas, certificates or associate degrees can follow the EduCanada program link and check the institution’s fees. Statistics Canada table [37-10-0003-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301) weights fees by enrolment. Fees are in current Canadian dollars before financial assistance or tax rebates. Residency can affect tuition in Quebec, Nova Scotia and Newfoundland and Labrador. Published missing values keep their source status in the downloadable edition. The site renders empty or undisclosed observations as text. The source flags 2026/2027 as preliminary.
@@ -11,6 +13,11 @@ The homepage opens with the latest published Canada-wide average for domestic un
 [Table 37-10-0287-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710028701) tracks employment income of previous graduates in constant dollars. Tuition Trail selects Canadian students, undergraduate degrees, all genders, ages 15–64, and the subpopulation reporting employment income. Their median includes wages and net self-employment income. Full-time students in any of the ten subsequent years and graduates with missing income information during follow-up are excluded. Geography is the place of study. This comparison cannot infer an individual’s wage or a current student’s future earnings. Each earnings record preserves the cohort, broad source field and currency basis. Jobs, institutions and tuition field labels do not identify earnings cohorts.
 
 ## Expand or customize
+
+[University revenue](https://coolcode.ca/tuitiontrail/university-revenue/) uses [Statistics Canada table 37-10-0026-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710002601). Select a reporting area and financial year. Share the selected address or choose another place from the fee ranking. An unavailable selection falls back to the latest year for that area. The chart divides each category by total revenue, across all funds and all reporting universities. A loss reduces that total. Credit tuition, business grants and business donations are subsets. These institutional accounts include students outside the domestic tuition series and restricted funds. They cannot show the use of a particular student's payment.
+
+The existing monthly collection checks this third table and keeps its own check time. New areas and years populate the selectors automatically. To extend the breakdown, edit SOURCES and REVENUE_FIELDS in scripts/refresh.py and labels or detail fields in scripts/revenue.py and web/revenue.mjs. Keep top-level categories disjoint. Review changes in units, source flags, missing years or category totals before accepting a revised file. Change example buttons in the latter two files. Run the checks below and publish the changed files and edition on main. The browser updates the shareable URL locally.
+
 
 The tuition bands on field and place records show all source geographies. The shared dollar bands use the highest published fee for that field across all years, rounded up in $500 increments per band. Hatching marks missing or undisclosed fees. The selected year and exact amounts are built into the HTML and the year slider updates the shareable address in the browser. Annual Canadian undergraduate fees cover full-time domestic students. Law tuition excludes compulsory fees and living costs.
 
@@ -30,13 +37,13 @@ Source: Statistics Canada. Adapted under the [Statistics Canada Open Licence](ht
 
 ## Data and publication
 
-The monthly check on the 8th at 13:29 UTC downloads the two official full-table ZIPs, reads the tuition years and broad income classifications, and builds a compact local edition. Tuition is released annually. Cohort releases are occasional and have a separate reference period. An unsuccessful download, loss of earlier series or invalid dataset retains the previous deployed edition. The check date is independent of the academic and graduation years. The native workflow, schedule guard and the hub watchdog support scheduled checks.
+The monthly check on the 8th at 13:29 UTC downloads the three official full-table ZIPs, reads the tuition years and broad income classifications, and builds a compact local edition. Tuition is released annually. Cohort releases are occasional and have a separate reference period. An unsuccessful download, loss of earlier series or invalid dataset retains the previous deployed edition. The check date is independent of the academic and graduation years. The native workflow, schedule guard and the hub watchdog support scheduled checks.
 
 ```sh
 python3 -m pip install -r scripts/requirements-build.txt
 # Optional source refresh. The build can use the checked-in edition.
 python3 scripts/refresh.py
-# Or rebuild from unmodified, previously downloaded 37100003.zip and 37100287.zip
+# Or rebuild from unmodified, previously downloaded 37100003.zip, 37100287.zip and 37100026.zip
 python3 scripts/refresh.py --source-dir /path/to/official/zips
 python3 -m unittest discover -s tests
 node --test tests/*.test.mjs

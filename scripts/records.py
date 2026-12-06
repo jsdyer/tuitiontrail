@@ -7,6 +7,7 @@ import unicodedata
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 
+import revenue
 from citation import citation
 from refresh import has_number
 from trend_chart import draw_trend
@@ -253,7 +254,7 @@ def first_view(edition, settings):
                             for field_name, place, label in shortcuts)
     regions = [(name, "./" + profile(ALL_FIELDS, name), values)
                for name, values in edition["tuition"].get(ALL_FIELDS, {}).items() if name != "Canada"]
-    return {"NATIONAL_TREND": national_trend(edition),
+    return {"REVENUE": revenue.teaser(edition), "NATIONAL_TREND": national_trend(edition),
             "PROVINCE_FEES": fee_bars("Average tuition across all fields by province and territory", regions, edition["preliminary"]),
             "HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
 
@@ -283,14 +284,21 @@ def write_records(stage, tool, edition, preview_profiles=()):
             head += f'<script defer src="{prefix}tuition-bands.js"></script>'
         if cited:
             head += f'<script defer src="{prefix}citation.js"></script>'
+        stamp = edition["revenue_checked_at"][:10] if path == revenue.ROUTE else checked
         doc=('<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
              '<title>'+escape(search_title or title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
              '<meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(desc,quote=True)+'">'
              '<link rel="icon" type="image/svg+xml" href="'+prefix+'tuition.svg"><link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
              '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+link(prefix,"Tuition Trail")+' '+link(prefix+"records/","All records")+'</nav></header>'
              '<main class="wrap" id="main"><div class="hero"><h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p></div>'+body+
-             '<footer><p>Statistics Canada · Source files checked '+checked+' · '+link(LICENCE,"Open Licence")+' · '+link("https://coolcode.ca/wagewindow/","Wage Window")+'</p></footer></main></body></html>')
+             '<footer><p>Statistics Canada · Source files checked '+stamp+' · '+link(LICENCE,"Open Licence")+' · '+link("https://coolcode.ca/wagewindow/","Wage Window")+'</p></footer></main></body></html>')
         target=stage/path/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(doc)
+
+    def revenue_link(place):
+        if place not in edition["revenue"]:
+            return ""
+        return '<p>' + link("../../../" + revenue.ROUTE + "?" + urlencode({"area":place}),
+                            "Where do universities in " + place + " get their money?") + '</p>'
 
     tuition=edition["tuition"]
     prelim=edition["preliminary"]
@@ -384,7 +392,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
                        + link("#annual-history", "See fees by year") + '</p>')
             body=(population+context+actions+fields_link+budget(place)+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
-                  +tuition_notes+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
+                  +tuition_notes+revenue_link(place)+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):
                 field_note = "https://coolcode.ca/field-notes/nursing-tuition-and-rent-in-nova-scotia-and-bc/"
                 body += '<p>' + link(field_note, "Compare nursing tuition and rent for an eight-month student budget") + '</p>'
@@ -419,7 +427,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
             desc = (f"Across all fields in {place}, full-time domestic undergraduates averaged {amount} CAD "
                     f"in {latest}{status}. " + desc)
         save("records/places/"+slug(place)+"/","Undergraduate tuition by field in "+place, desc,
-             bars+'<section class="panel">'+table("Latest available average · current CAD · (p) preliminary",["Field","Tuition","Year","Series"],rows)+tuition_notes+'</section>')
+             revenue_link(place)+bars+'<section class="panel">'+table("Latest available average · current CAD · (p) preliminary",["Field","Tuition","Year","Series"],rows)+tuition_notes+'</section>')
 
     years = sorted({y for places in tuition.values() for series in places.values() for y in series}, reverse=True)
     year_links = []
@@ -483,6 +491,9 @@ def write_records(stage, tool, edition, preview_profiles=()):
         save(path,title,desc,body+'</section>')
     directory='<section class="panel"><h2>Tuition by field of study</h2>'+listing(field_links)+'</section><section class="panel"><h2>Tuition by place</h2>'+listing([("./places/"+slug(g)+"/",g) for g in sorted(regions)])+'</section><section class="panel"><h2>Graduate earnings by broad field</h2>'+listing(income_links)+'</section>'
     directory += '<section class="panel"><h2>Tuition by academic year</h2>' + listing(year_links) + '</section><p>' + link("./sources/", "Sources and interpretation") + '</p>'
+    tuition_links = {place: "../records/places/"+slug(place)+"/" for place in regions}
+    save(revenue.ROUTE, revenue.TITLE, revenue.DESCRIPTION, revenue.page(edition, tuition_links))
+    directory = '<p>' + link("../"+revenue.ROUTE,revenue.TITLE) + '</p>' + directory
     save("records/","Canadian tuition histories and graduate income cohorts","Browse tuition by place and field. In a separate set of records, follow earlier graduates’ earnings across ten years.",directory)
     site=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for path in sorted(paths):
@@ -490,6 +501,6 @@ def write_records(stage, tool, edition, preview_profiles=()):
     if canonical_enabled:
         (stage/"sitemap.xml").write_bytes(ET.tostring(site,encoding="utf-8",xml_declaration=True))
     vals=sum(has_number(n) for g in tuition.values() for ys in g.values() for n in ys.values())
-    status={"checked_at":edition["checked_at"],"tuition_values":vals,"tuition_fields":len(tuition),"tuition_places":len(regions),"graduate_fields":len(income_links),"sitemap_urls":len(paths)}
+    status={"revenue_checked_at":edition["revenue_checked_at"],"revenue_areas":len(edition["revenue"]),"checked_at":edition["checked_at"],"tuition_values":vals,"tuition_fields":len(tuition),"tuition_places":len(regions),"graduate_fields":len(income_links),"sitemap_urls":len(paths)}
     (stage/"data/status.json").write_text(json.dumps(status,indent=2)+"\n")
     return status
