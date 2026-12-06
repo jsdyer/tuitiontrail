@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 
 import revenue
+import international
 from citation import citation
 from refresh import has_number
 from trend_chart import draw_trend
@@ -387,7 +388,8 @@ def write_records(stage, tool, edition, preview_profiles=()):
             bands = tuition_bands(field, places, place, last, prelim, "../../../")
             fields_link = '<p>' + link("../../places/"+slug(place)+"/", "Compare tuition by field in "+place) + '</p>'
             comparison_url = "../../../?" + compare + "#tuition-comparison"
-            actions = ('<p>' + link(comparison_url, "Compare two places") + ' · '
+            foreign_url = "../../../"+international.ROUTE+"?"+urlencode({"field":field.strip(),"place":place,"year":last})
+            actions = ('<p>'+link(foreign_url,"Compare international tuition")+' · ' + link(comparison_url, "Compare two places") + ' · '
                        + link("#tuition-bands", "Compare provinces by year") + ' · '
                        + link("#annual-history", "See fees by year") + '</p>')
             body=(population+context+actions+fields_link+budget(place)+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
@@ -471,7 +473,9 @@ def write_records(stage, tool, edition, preview_profiles=()):
                    'For example, the health group covers multiple programs, including nursing. Statistics Canada classifies medicine, dentistry, veterinary medicine, optometry, pharmacy and law as professional degrees outside this graduate cohort. Tuition and earnings refer to different populations and times. '
                    'A direct estimate of payback for a current student would require individual fee, financing, living cost and earnings information.</p><p>'
                    + link(INCOME_URL, "Graduate employment income by field of study, table 37-10-0287-01") + '</p></section>'
-                   '<section class="panel"><h2>Source checks and reuse</h2><p>The scheduled monthly check downloads both public tables. '
+                   '<section class="panel"><h2>International tuition</h2><p>Compare enrolment-weighted domestic and international averages for undergraduate and graduate students. The '
+                   + link("../international/", "comparison and its five Statistics Canada tables") + ' explain coverage and exclusions.</p></section>'
+                   '<section class="panel"><h2>Source checks and reuse</h2><p>The scheduled monthly check downloads seven public tables. '
                    'The saved edition changes only after it passes validation. The latest check was ' + checked + '. The academic or graduation year identifies the period measured.</p>'
                    '<p>' + link("../../data/edition.json", "Download the saved data (JSON)") + ' · ' + link(LICENCE, "Statistics Canada Open Licence") + '</p></section>')
     save("records/sources/", "How to read tuition and graduate income",
@@ -492,6 +496,9 @@ def write_records(stage, tool, edition, preview_profiles=()):
     directory='<section class="panel"><h2>Tuition by field of study</h2>'+listing(field_links)+'</section><section class="panel"><h2>Tuition by place</h2>'+listing([("./places/"+slug(g)+"/",g) for g in sorted(regions)])+'</section><section class="panel"><h2>Graduate earnings by broad field</h2>'+listing(income_links)+'</section>'
     directory += '<section class="panel"><h2>Tuition by academic year</h2>' + listing(year_links) + '</section><p>' + link("./sources/", "Sources and interpretation") + '</p>'
     tuition_links = {place: "../records/places/"+slug(place)+"/" for place in regions}
+    save(international.ROUTE,international.TITLE,international.DESCRIPTION,
+         international.page(edition,show,comparable_amount,table))
+    directory = '<p>'+link("../"+international.ROUTE,international.TITLE)+'</p>'+directory
     save(revenue.ROUTE, revenue.TITLE, revenue.DESCRIPTION, revenue.page(edition, tuition_links))
     directory = '<p>' + link("../"+revenue.ROUTE,revenue.TITLE) + '</p>' + directory
     save("records/","Canadian tuition histories and graduate income cohorts","Browse tuition by place and field. In a separate set of records, follow earlier graduates’ earnings across ten years.",directory)
@@ -502,5 +509,8 @@ def write_records(stage, tool, edition, preview_profiles=()):
         (stage/"sitemap.xml").write_bytes(ET.tostring(site,encoding="utf-8",xml_declaration=True))
     vals=sum(has_number(n) for g in tuition.values() for ys in g.values() for n in ys.values())
     status={"revenue_checked_at":edition["revenue_checked_at"],"revenue_areas":len(edition["revenue"]),"checked_at":edition["checked_at"],"tuition_values":vals,"tuition_fields":len(tuition),"tuition_places":len(regions),"graduate_fields":len(income_links),"sitemap_urls":len(paths)}
+    status["international_pairs"] = sum(all(comparable_amount(n) is not None for n in pair)
+        for fields in edition["comparison"].values() for places in fields.values()
+        for years in places.values() for pair in years.values())
     (stage/"data/status.json").write_text(json.dumps(status,indent=2)+"\n")
     return status

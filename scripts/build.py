@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
+import international
 from search_metadata import add_search_metadata
 from records import first_view, national_overview, write_records
 from refresh import validate
@@ -106,6 +107,7 @@ def build(root=ROOT):
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         edition = validate(json.loads((web / "data/edition.json").read_text()))
+        page = page.replace("{{INTERNATIONAL}}",escape(international.teaser(edition)))
         settings = json.loads((web / "settings.json").read_text())
         for key, value in first_view(edition, settings).items():
             page = page.replace("{{" + key + "}}", value)

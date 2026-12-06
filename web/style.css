@@ -138,3 +138,31 @@ header nav.wrap .brand{background:url(tuition.svg) no-repeat left center/2.6rem;
  header nav.wrap .brand:first-child{grid-row:1/3}
  header nav.wrap:has(.brand:first-child) a:not(.brand){text-align:right}
 }
+
+.international label,.international select {min-width:0}
+#intl-answer {background:#edf2f1;padding:1rem;margin:1rem 0;border-left:4px solid var(--blue)}
+.intl-line {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem 1rem;margin:.8rem 0;font-variant-numeric:tabular-nums}
+.intl-line strong {font-size:1.35rem}
+.intl-line div {flex-basis:100%;height:.8rem;background:#d1dcde}
+.intl-line i {display:block;height:100%;background:var(--blue)}
+.intl-line.foreign i {background:var(--rust)}
+#intl-tools {margin-top:1.5rem}
+#find-pair {display:block;padding:.6rem;font:inherit;width:min(100%,32rem);margin-top:.35rem}
+.intl-scroll {overflow-x:auto}
+.intl-scroll table {font-variant-numeric:tabular-nums;min-width:34rem}
+.intl-scroll td {white-space:nowrap;text-align:right}
+#intl-history {margin-top:1.5rem}
+@media(max-width:40rem){
+ .intl-scroll table,.intl-scroll tbody,.intl-scroll tr,.intl-scroll caption {display:block;min-width:0;width:100%}
+ .intl-scroll thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .intl-scroll tr {padding:.65rem 0;border-bottom:1px solid var(--line)}
+ .intl-scroll th[scope=row] {display:block;width:auto;text-align:left}
+ .intl-scroll td {display:flex;justify-content:space-between;gap:.5rem;padding:.25rem;white-space:normal;border:0}
+ .intl-scroll td::before {color:var(--muted)}
+ .intl-scroll td:nth-child(2)::before {content:"Domestic"}
+ .intl-scroll td:nth-child(3)::before {content:"International"}
+ .intl-scroll td:nth-child(4)::before {content:"Difference"}
+ .intl-scroll td:nth-child(5)::before {content:"Ratio"}
+}
+
+.intl-start {border-left:4px solid var(--rust);padding:.7rem 1rem;background:var(--sheet)}

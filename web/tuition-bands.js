@@ -56,6 +56,11 @@ for (const chart of document.querySelectorAll(".tuition-bands")) {
         link.href = destination.href;
       }
     }
+    for (const link of document.querySelectorAll('a[href*="records/international/?"]')) {
+      const target = new URL(link.href);
+      target.searchParams.set("year", year);
+      link.href = target.href;
+    }
     // Keep both links to the main calculator aligned with the selected chart year.
     for (const link of document.querySelectorAll('a[href$="#tuition-comparison"]')) {
       const target = new URL(link.href);

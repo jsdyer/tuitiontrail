@@ -3,13 +3,13 @@
 <header><nav class="wrap"><a class="brand" href="./">{{TITLE}}</a><a href="./records/">Browse records</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav></header>
 <main class="wrap" id="main"><section class="hero national">
 <div><h1>How much is tuition in Canada?</h1><p>{{DESCRIPTION}}</p>
-<p><a href="#tuition-title">Compare tuition by province and field</a></p>
+<p><a href="#tuition-title">Compare tuition by province and field</a></p><p class="intl-start"><a href="./records/international/"><strong>How much more do international students pay?</strong></a><br>{{INTERNATIONAL}}</p>
 <details class="college"><summary>Which college fees does this average cover?</summary><p>The <a href="https://www.statcan.gc.ca/en/statistical-programs/document/3123_D1_V16">Statistics Canada survey</a> covers degrees at publicly funded universities and degree-granting colleges. It excludes diplomas, certificates and associate degrees.</p>
 <p><a href="https://www.educanada.ca/programs-programmes/template-gabarit/programsearch-rechercheprogramme.aspx?lang=eng">Find a college program on EduCanada</a>, then check the school’s fees for your student status. Budget separately for compulsory fees, books and housing.</p></details></div>
 {{NATIONAL_TREND}}</section>
-<section class="panel" id="tuition-comparison" aria-labelledby="tuition-title"><h2 id="tuition-title">Compare undergraduate tuition</h2>
+<section class="panel" id="tuition-comparison" aria-labelledby="tuition-title"><h2 id="tuition-title">Compare domestic undergraduate tuition</h2>
 <form id="fees" hidden><label>Field of study<select name="field"></select></label><label>First place<select name="left"></select></label><label>Second place<select name="right"></select></label><label>Academic year<select name="year"></select></label></form>
-<div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div>
+<div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div><p><a id="intl-current" href="./records/international/">Compare domestic and international tuition</a></p>
 <p class="note">Fees are enrolment-weighted averages in current Canadian dollars, before financial aid. Nova Scotia, Québec and Newfoundland and Labrador can charge different rates by student residency. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301">Tuition table and notes</a></p>
 <details><summary>See tuition history for these places</summary><div id="fee-history">{{FEE_HISTORY}}</div></details>
 <p class="result-links">{{HOME_LINKS}}</p>

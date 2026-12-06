@@ -1,9 +1,9 @@
 {
   "id": "tuitiontrail",
   "title": "Tuition Trail",
-  "description": "Compare annual domestic undergraduate fees across Canada with a tuition heatmap by field and academic year. Explore graduate earnings and see where each $100 of university revenue comes from.",
+  "description": "Compare domestic and international tuition by degree level, province, field and year. Explore Canadian undergraduate fee histories, graduate earnings and university revenue.",
   "category": "money",
-  "tags": ["tuition", "universities", "students", "Canada", "graduate earnings", "education", "Statistics Canada", "law school tuition", "Ontario tuition", "university revenue", "business grants", "donations"],
+  "tags": ["tuition", "international students", "foreign tuition", "graduate tuition", "universities", "students", "Canada", "graduate earnings", "education", "Statistics Canada", "law school tuition", "Ontario tuition", "university revenue", "business grants", "donations"],
   "icon": "chart-no-axes-combined",
   "url": "/tuitiontrail/",
   "source": "https://github.com/jsdyer/tuitiontrail",
@@ -11,7 +11,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada’s Canadian undergraduate tuition averages, university revenues and graduate employment income medians have separate units, fields and reference years.",
+    "detail": "Statistics Canada’s domestic and international tuition averages, university revenues and graduate employment income medians have separate units, fields and reference years.",
     "cadence": "Monthly source check",
     "probes": [{"label":"Last successful source check","url":"https://coolcode.ca/tuitiontrail/data/status.json","path":["checked_at"],"count_at":{"path":["tuition_values"],"unit":"published tuition amounts"}},{"label":"University revenue checked","url":"https://coolcode.ca/tuitiontrail/data/status.json","path":["revenue_checked_at"],"count_at":{"path":["revenue_areas"],"unit":"reporting areas"}}]
   },

@@ -1,4 +1,4 @@
-"""Build one verified edition from three Statistics Canada full-table CSV downloads."""
+"""Build one verified edition from seven Statistics Canada full-table CSV downloads."""
 import argparse
 import csv
 from datetime import datetime, timezone
@@ -13,6 +13,9 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 REVENUE = "37100026"
 FEES = "37100003"
+LEVELS = "37100045"
+FIELD_TABLES = {"Undergraduate": (FEES, "37100005"), "Graduate": ("37100004", "37100006")}
+ALL = "Total, field of study"
 INCOME = "37100287"
 TARGET = ROOT / "web/data/edition.json"
 PERIODS = {
@@ -71,18 +74,61 @@ def has_number(c):
     return type(c) is int or isinstance(c, list)
 
 
-def fees(path):
+def fees(path, product=FEES):
     data = {}
     with ZipFile(path) as archive:
-        meta = source_meta(archive, FEES)
+        meta = source_meta(archive, product)
         notes = [r[1] for r in meta if len(r) > 1 and r[0].isdigit() and "are preliminary" in r[1]]
         preliminary = sorted(set(re.findall(r"\d{4}/\d{4}", " ".join(notes))))
-        for r in csv_rows(archive, FEES):
+        for r in csv_rows(archive, product):
             if r["UOM"] != "Current dollars" or not re.fullmatch(r"\d{4}/\d{4}", r["REF_DATE"]):
                 raise ValueError("Unexpected tuition reference or unit")
             by_year = data.setdefault(r["Field of study"], {}).setdefault(r["GEO"], {})
             insert(by_year, r["REF_DATE"], cell(r))
     return data, preliminary
+
+
+def comparison(files, domestic, preliminary):
+    """Pair exact field, geography and year labels. Use the level table for totals."""
+    result = {}
+    for level, products in FIELD_TABLES.items():
+        fields = {}
+        for side, product in enumerate(products):
+            if product == FEES:
+                data = domestic
+            else:
+                data, flags = fees(files/(product+".zip"), product)
+                if flags != preliminary:
+                    raise ValueError("Review preliminary years across tuition releases")
+            for field, places in data.items():
+                if field.strip() == ALL:
+                    continue
+                target = fields.setdefault(field.strip(), {})
+                for place, years in places.items():
+                    for year, value in years.items():
+                        pair = target.setdefault(place, {}).setdefault(year, [None,None])
+                        if pair[side] is not None:
+                            raise ValueError("Duplicate field fee")
+                        pair[side] = value
+        result[level] = fields
+    with ZipFile(files/(LEVELS+".zip")) as archive:
+        meta = source_meta(archive, LEVELS)
+        notes = " ".join(r[1] for r in meta if len(r)>1 and "are preliminary" in r[1])
+        if sorted(set(re.findall(r"\d{4}/\d{4}",notes))) != preliminary:
+            raise ValueError("Review all-field preliminary years")
+        for row in csv_rows(archive, LEVELS):
+            population, level = row["Level of study"].split()
+            if row["UOM"] != "Current dollars" or population not in ("Canadian","International"):
+                raise ValueError("Unexpected level table unit or population")
+            pair = result[level.title()].setdefault(ALL, {}).setdefault(row["GEO"], {}).setdefault(row["REF_DATE"], [None,None])
+            side = int(population == "International")
+            if pair[side] is not None:
+                raise ValueError("Duplicate all-field fee")
+            pair[side] = cell(row)
+    for fields in result.values():
+        if not any(all(has_number(v) for v in pair) for pair in fields[ALL]["Canada"].values()):
+            raise ValueError("Missing national comparison")
+    return result
 
 
 def earnings(path):
@@ -181,19 +227,19 @@ def validate(edition):
 def collect(files, when):
     tuition, preliminary = fees(files / (FEES + ".zip"))
     income, units = earnings(files / (INCOME + ".zip"))
-    return validate({"revenue": revenue(files / (REVENUE + ".zip")), "revenue_checked_at": when,
+    return validate({"comparison": comparison(files,tuition,preliminary), "revenue": revenue(files / (REVENUE + ".zip")), "revenue_checked_at": when,
                      "checked_at": when, "tuition": tuition, "preliminary": preliminary,
                      "earnings": income, "income_units": units})
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source-dir", type=Path, help="Use the three official table ZIPs already downloaded")
+    parser.add_argument("--source-dir", type=Path, help="Use the seven official table ZIPs already downloaded")
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
         directory = args.source_dir or Path(temp)
         if not args.source_dir:
-            for product in [FEES, INCOME, REVENUE]:
+            for product in [FEES, INCOME, REVENUE, LEVELS, "37100004", "37100005", "37100006"]:
                 download(product, directory / (product + ".zip"))
         checked = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         edition = collect(directory, checked)
@@ -203,6 +249,11 @@ def main():
             for place, years in previous.get("revenue", {}).items():
                 if not years.keys() <= edition["revenue"].get(place, {}).keys():
                     raise ValueError(f"Source lost university revenue years in {place}")
+            for level, fields in previous.get("comparison", {}).items():
+                for field, places in fields.items():
+                    for place, years in places.items():
+                        if not years.keys() <= edition["comparison"][level].get(field, {}).get(place, {}).keys():
+                            raise ValueError("Review lost international comparison coverage")
             for key in ("tuition", "earnings"):
                 for field, geos in previous[key].items():
                     for geo, years in geos.items():

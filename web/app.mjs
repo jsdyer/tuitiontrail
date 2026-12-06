@@ -51,6 +51,9 @@ function explorer(data,defaults) {
     const right=select(feeForm,"right",Object.keys(places),state.right);
     const years=yearsFor(places[left],places[right]);
     const y=select(feeForm,"year",years,state.year), a=places[left][y], b=places[right][y];
+    const foreign=document.querySelector("#intl-current");
+    foreign.href="./records/international/?"+new URLSearchParams({field:f.trim(),place:left,year:y});
+    foreign.textContent="Compare domestic and international tuition in "+left;
     const context=displayField(f)+" · "+y+(data.preliminary.includes(y)?" · preliminary":"")+" · annual CAD";
     const body=document.querySelector("#tuition-output"),cards=el("div",null,"cards");
     const links=el("p",null,"result-links");

@@ -35,6 +35,20 @@ class RecordsTests(unittest.TestCase):
         cls.settings = json.loads((ROOT / "web/settings.json").read_text())
         cls.tool = json.loads((ROOT / "tool.json").read_text())
 
+    def test_international_pairs_preserve_domestic_field_values(self):
+        levels = self.data["comparison"]
+        self.assertEqual(set(levels), {"Undergraduate", "Graduate"})
+        for level in levels.values():
+            national = level["Total, field of study"]["Canada"]
+            self.assertTrue(any(all(type(v) is int for v in pair) for pair in national.values()))
+        for field, places in self.data["tuition"].items():
+            if field.strip() == "Total, field of study":
+                continue
+            for place, years in places.items():
+                matched = levels["Undergraduate"][field.strip()][place]
+                for year, value in years.items():
+                    self.assertEqual(matched[year][0], value)
+
     def test_national_gap_respects_flags_and_direction(self):
         self.assertIn("$100 higher", national_gap([200, "p"], 100))
         self.assertIn("$100 lower", national_gap(0, [100, "r"]))

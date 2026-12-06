@@ -3,6 +3,7 @@
 [Compare Canadian tuition](https://coolcode.ca/tuitiontrail/) or [browse all source-backed records](https://coolcode.ca/tuitiontrail/records/).
 
 <!-- coolcode:guide -->
+Compare domestic and international tuition for the same academic year, place and field. Switch from undergraduate to graduate, search for a combination such as Ontario law, or open the annual history. Each shareable comparison shows both averages, the dollar difference and the ratio where available.
 Open a field or place record and move through the tuition bands one academic year at a time. Each row shows the fee in current Canadian dollars. Start with Ontario education or compare the cost of one year of law school across Canada. Place links carry the selected year into the next fee history. The graduate-income comparison uses earlier Canadian undergraduate degree cohorts and broader fields, each labelled with the graduation year and constant-dollar basis.
 
 Where does university money come from? Explore $100 of revenue for Canada or one province or territory. Switch to 2008/2009 to see how investment losses pull the total down. Compare business grants with donations in the same year.
@@ -37,13 +38,15 @@ Source: Statistics Canada. Adapted under the [Statistics Canada Open Licence](ht
 
 ## Data and publication
 
-The monthly check on the 8th at 13:29 UTC downloads the three official full-table ZIPs, reads the tuition years and broad income classifications, and builds a compact local edition. Tuition is released annually. Cohort releases are occasional and have a separate reference period. An unsuccessful download, loss of earlier series or invalid dataset retains the previous deployed edition. The check date is independent of the academic and graduation years. The native workflow, schedule guard and the hub watchdog support scheduled checks.
+The [international comparison](https://coolcode.ca/tuitiontrail/records/international/) reads national and regional all-field averages from Statistics Canada 37-10-0045-01. For individual fields it pairs 37-10-0003-01 with 37-10-0005-01 for undergraduate programs and 37-10-0004-01 with 37-10-0006-01 for graduate programs. Only surrounding whitespace is removed from field labels. The first value in each pair is domestic. Missing observations and caution flags never become zero. The dollar gap is international minus domestic. The ratio divides international by domestic where the latter is positive. Different enrolment mixes mean this is a comparison of averages. The static national table works without JavaScript. Update the source IDs and matching rules in scripts/refresh.py together with the source links in scripts/international.py if Statistics Canada replaces a table.
+
+The monthly check on the 8th at 13:29 UTC downloads the seven official full-table ZIPs, reads the tuition years and broad income classifications, and builds a compact local edition. Tuition is released annually. Cohort releases are occasional and have a separate reference period. An unsuccessful download, loss of earlier series or invalid dataset retains the previous deployed edition. The check date is independent of the academic and graduation years. The native workflow, schedule guard and the hub watchdog support scheduled checks.
 
 ```sh
 python3 -m pip install -r scripts/requirements-build.txt
 # Optional source refresh. The build can use the checked-in edition.
 python3 scripts/refresh.py
-# Or rebuild from unmodified, previously downloaded 37100003.zip, 37100287.zip and 37100026.zip
+# Or rebuild from unmodified, previously downloaded 37100003.zip through 37100006.zip, 37100045.zip, 37100287.zip and 37100026.zip
 python3 scripts/refresh.py --source-dir /path/to/official/zips
 python3 -m unittest discover -s tests
 node --test tests/*.test.mjs

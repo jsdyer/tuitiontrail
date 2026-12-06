@@ -135,6 +135,37 @@ def main():
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":850})
                     check_revenue(page,home)
+                for width in (320,1200):
+                    page.set_viewport_size({"width":width,"height":850})
+                    page.goto(home)
+                    page.get_by_role("link",name="How much more do international students pay?").click()
+                    page.locator("#intl-controls").wait_for()
+                    period = "2026/2027"
+                    totals = "Total, field of study"
+                    pairs = data["comparison"]
+                    domestic, foreign = pairs["Undergraduate"][totals]["Canada"][period]
+                    page.select_option("#year",period)
+                    assert f"${foreign-domestic:,}" in page.inner_text("#intl-answer")
+                    page.fill("#find-pair","Ontario law")
+                    page.get_by_role("link",name="Ontario · Law",exact=True).click()
+                    page.locator("#intl-controls").wait_for()
+                    law = pairs["Undergraduate"]["Law"]["Ontario"][period][1]
+                    assert f"${law:,}" in page.inner_text("#intl-answer")
+                    assert page.input_value("#place")=="Ontario"
+                    page.locator("#intl-history summary").click()
+                    assert page.locator("#intl-history tbody tr").count()>10
+                    page.select_option("#level","Graduate")
+                    page.select_option("#field","Total, field of study")
+                    page.select_option("#place","Canada")
+                    page.reload()
+                    page.locator("#intl-controls").wait_for()
+                    domestic, foreign = pairs["Graduate"][totals]["Canada"][period]
+                    assert f"${foreign-domestic:,}" in page.inner_text("#intl-answer")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.evaluate("scrollTo(0,0)")
+                    page.screenshot(path=str(screenshots / f"international-{width}.png"))
+                static.goto(home+"records/international/")
+                assert static.locator("#intl-list tbody tr").count()>5
                 assert not errors, errors
                 browser.close()
         finally:
