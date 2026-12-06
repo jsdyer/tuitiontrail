@@ -45,3 +45,5 @@ python3 tests/browser_smoke.py
 ```
 
 `web/data/edition.json` is the checked-in input for the offline build. A main push checks and publishes `dist/` to GitHub Pages, including `data/status.json` and the result-only sitemap. Successful scheduled checks commit validated source data and dispatch the same Pages workflow. The directory contains the sources, yearly values, and a link to the national Wage Window tool.
+
+The two-place calculator and field history links carry the selected academic year in both directions. The PEI veterinary profile links to the university calendar and admissions routes so readers can check seat-specific charges separately from Statistics Canada averages.

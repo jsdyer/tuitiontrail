@@ -90,3 +90,7 @@
   header nav.wrap a{font-size:.82rem}
   .national-trend figcaption{font-size:1.16rem}
 }
+
+.seat-note { max-width:46rem; padding:.9rem 1.25rem; margin-block:1rem; border-inline-start:.35rem solid var(--rust); background:var(--sheet) }
+.seat-note h2 { margin-top:0 }
+.seat-note p:last-child { margin-bottom:0 }

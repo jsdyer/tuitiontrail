@@ -56,8 +56,16 @@ for (const chart of document.querySelectorAll(".tuition-bands")) {
         link.href = destination.href;
       }
     }
+    // Keep both links to the main calculator aligned with the selected chart year.
+    for (const link of document.querySelectorAll('a[href$="#tuition-comparison"]')) {
+      const target = new URL(link.href);
+      if (!target.searchParams.has("field")) continue;
+      target.searchParams.set("year", year);
+      link.href = target.href;
+    }
     updateBudget();
     if (share) {
+      url.hash = location.hash;
       url.searchParams.set("academic-year", year);
       history.replaceState(null, "", url);
     }

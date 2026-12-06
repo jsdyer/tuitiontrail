@@ -57,7 +57,7 @@ function explorer(data,defaults) {
     for(const place of new Set([left,right])){
       if(Object.values(places[place]).some(v=>numberOf(v)!==null)){
         if(links.childNodes.length) links.append(" · ");
-        links.append(anchor("./records/"+slug(f)+"/"+slug(place)+"/",place+" tuition history"));
+        links.append(anchor("./records/"+slug(f)+"/"+slug(place)+"/?academic-year="+encodeURIComponent(y)+"#tuition-bands",place+" tuition history"));
       }
     }
     for (const [name,v] of [[left,a],[right,b]]) {

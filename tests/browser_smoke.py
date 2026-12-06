@@ -57,12 +57,15 @@ def main():
                 assert page.locator("h1").inner_text() == "Education program tuition in Ontario"
                 assert page.locator("tbody tr").count() > 10
                 chart = page.locator("#tuition-bands")
+                assert "2019/2020" in chart.locator(".band-year").inner_text()
                 chosen_index = int(chart.get_by_role("slider", name="Academic year").input_value())
                 prior_year = chart.get_attribute("data-years").split(",")[chosen_index - 1]
                 chart.get_by_role("slider", name="Academic year").focus()
                 page.keyboard.press("ArrowLeft")
                 assert prior_year in chart.locator(".band-year").inner_text()
                 assert "academic-year=" + prior_year.replace("/", "%2F") in page.url
+                for anchor in page.locator('a[href$="#tuition-comparison"]').all():
+                    assert "year=" + prior_year.replace("/", "%2F") in anchor.get_attribute("href")
                 chart.get_by_role("link", name="Canada", exact=True).click()
                 assert prior_year in page.locator(".band-year").inner_text()
                 page.goto(home + "records/law/ontario/?academic-year=2026%2F2027")

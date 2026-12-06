@@ -286,7 +286,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
         doc=('<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
              '<title>'+escape(search_title or title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
              '<meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(desc,quote=True)+'">'
-             '<link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
+             '<link rel="icon" type="image/svg+xml" href="'+prefix+'tuition.svg"><link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
              '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+link(prefix,"Tuition Trail")+' '+link(prefix+"records/","All records")+'</nav></header>'
              '<main class="wrap" id="main"><div class="hero"><h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p></div>'+body+
              '<footer><p>Statistics Canada · Source files checked '+checked+' · '+link(LICENCE,"Open Licence")+' · '+link("https://coolcode.ca/wagewindow/","Wage Window")+'</p></footer></main></body></html>')
@@ -356,7 +356,20 @@ def write_records(stage, tool, edition, preview_profiles=()):
                               f'alt="{escape(image_alt, quote=True)}"><figcaption>Enrolment-weighted annual tuition in current '
                               f'Canadian dollars. {link(FEE_URL, "Statistics Canada table 37-10-0003-01")}.</figcaption></figure>')
             population = ""
-            if field == "Law":
+            if field == "Veterinary medicine" and place == "Prince Edward Island":
+                title = "Veterinary school tuition in Prince Edward Island"
+                population = (
+                    '<aside class="seat-note"><h2>What would you pay at UPEI?</h2>'
+                    '<p>Atlantic Veterinary College has subsidized and unsubsidized DVM seats. '
+                    'Canadian applicants can also enter through the unsubsidized route. '
+                    'Check your seat type before using the provincial average in a budget.</p>'
+                    '<p>' + link("https://calendar.upei.ca/current/chapter/tuition-and-fees-2/",
+                                "UPEI tuition and fees by seat type") + ' · '
+                    + link("https://www.upei.ca/programs/doctor-veterinary-medicine/understanding-the-admissions-process",
+                           "DVM admission routes") + '</p>'
+                    '<p>Look under Veterinary Medicine Programs in the university calendar for annual tuition and additional fees. '
+                    'The comparison and budget below use Statistics Canada averages.</p></aside>')
+            elif field == "Law":
                 population = ('<p>Budget for one academic year of undergraduate law tuition. A full law degree budget '
                               'also depends on program length, future fees, books, compulsory fees and living costs.</p>')
             elif field == "Other, field of study":
@@ -367,6 +380,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
             fields_link = '<p>' + link("../../places/"+slug(place)+"/", "Compare tuition by field in "+place) + '</p>'
             comparison_url = "../../../?" + compare + "#tuition-comparison"
             actions = ('<p>' + link(comparison_url, "Compare two places") + ' · '
+                       + link("#tuition-bands", "Compare provinces by year") + ' · '
                        + link("#annual-history", "See fees by year") + '</p>')
             body=(population+context+actions+fields_link+budget(place)+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
