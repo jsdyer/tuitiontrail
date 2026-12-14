@@ -181,7 +181,7 @@ def fee_bars(heading, series, preliminary):
             + link(FEE_URL, "Statistics Canada table 37-10-0003-01") + '</p></section>')
 
 
-def budget(place):
+def budget(place, plan_url):
     return ('<details class="fee-budget" hidden><summary>Estimate tuition for several years</summary>'
             '<p>Choose how many years to budget for. This example holds the selected annual average in '
             + escape(place) + ' constant. Move the year slider below to change the starting fee.</p>'
@@ -189,6 +189,7 @@ def budget(place):
             '<output aria-live="polite"></output>'
             '<p class="note">Your institution sets the actual fees and program length. Allow separately for fee changes, '
             'compulsory charges, books and living costs. Financial aid can reduce what you pay.</p>'
+            + link(plan_url, "Calculate tuition after grants for this year and place") + " · "
             + link(FEE_URL, "Check the annual rate at Statistics Canada") + '</details>')
 
 
@@ -392,7 +393,7 @@ def write_records(stage, tool, edition, preview_profiles=()):
             actions = ('<p>'+link(foreign_url,"Compare international tuition")+' · ' + link(comparison_url, "Compare two places") + ' · '
                        + link("#tuition-bands", "Compare provinces by year") + ' · '
                        + link("#annual-history", "See fees by year") + '</p>')
-            body=(population+context+actions+fields_link+budget(place)+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
+            body=(population+context+actions+fields_link+budget(place, "../../../?"+compare+"#tuition-plan")+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+revenue_link(place)+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):

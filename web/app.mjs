@@ -1,3 +1,4 @@
+import {setupPlan} from "./tuition-plan.mjs";
 import {diffText, numberOf, show, slug, yearsFor} from "./model.mjs";
 
 const el=(tag, value, cls) => {
@@ -44,13 +45,15 @@ function explorer(data,defaults) {
     phone.addEventListener("change",placeTrend);
     placeTrend();
   }
-  const state={...defaults};
+  const updatePlan=setupPlan(defaults.plan);
+  const state={};
   function render(){
     const f=select(feeForm,"field",Object.keys(data.tuition),state.field), places=data.tuition[f];
     const left=select(feeForm,"left",Object.keys(places),state.left);
     const right=select(feeForm,"right",Object.keys(places),state.right);
     const years=yearsFor(places[left],places[right]);
     const y=select(feeForm,"year",years,state.year), a=places[left][y], b=places[right][y];
+    updatePlan({field:displayField(f),year:y,preliminary:data.preliminary.includes(y),places:new Map([[left,a],[right,b]])});
     const foreign=document.querySelector("#intl-current");
     foreign.href="./records/international/?"+new URLSearchParams({field:f.trim(),place:left,year:y});
     foreign.textContent="Compare domestic and international tuition in "+left;

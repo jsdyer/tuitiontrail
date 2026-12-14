@@ -166,3 +166,39 @@ header nav.wrap .brand{background:url(tuition.svg) no-repeat left center/2.6rem;
 }
 
 .intl-start {border-left:4px solid var(--rust);padding:.7rem 1rem;background:var(--sheet)}
+
+#tuition-plan {scroll-margin-top:1rem;margin:.8rem 0;padding:0;border:1px solid var(--line);border-left:4px solid var(--blue);background:#f3f6f1}
+#tuition-plan summary {padding:.85rem 1rem;color:var(--blue);font-size:1.08rem}
+#tuition-plan[open] {padding:0 1rem .6rem}
+#tuition-plan[open] summary {margin:0 -1rem;border-bottom:1px solid var(--line)}
+.plan-tools {display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.plan-tools button {padding:.55rem .85rem;background:var(--blue);color:white;border:1px solid var(--blue);border-radius:.3rem;font:inherit;font-weight:650;cursor:pointer}
+.plan-tools button+button {color:var(--blue);background:white}
+.plan-tools button:hover {background:var(--ink);color:white}
+.plan-fields, #plan-rows>div:not([hidden]) {display:grid;grid-template-columns:1.2fr .8fr 1fr 1.25fr 1.05fr;gap:.75rem;align-items:end}
+#plan-sheet :is(label,#plan-rows span) {font-size:.9rem;font-weight:600;color:var(--muted)}
+#plan-sheet :is(input,select) {font:inherit;font-weight:400;color:var(--ink);font-size:1rem;width:100%;min-height:2.75rem;padding:.35rem;display:block;margin-top:.2rem;background:white;border:1px solid #83918b;border-radius:.25rem}
+#plan-sheet input::placeholder {color:#556263;opacity:1}
+#plan-sheet input[aria-invalid=true] {border:2px solid #9b3220}
+#plan-result {background:#17383e;color:#fff;padding:1rem;border-radius:.25rem;margin:1rem 0}
+#plan-result strong {display:block;font:600 clamp(1.45rem,3vw,2rem) Georgia,serif;margin:0 0 .35rem}
+#plan-result p {margin:.4rem 0 0;color:#ffdf9e}
+#plan-rows>div:not([hidden]) {grid-template-columns:.65fr 1fr 1fr 1fr 1fr;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}
+#plan-rows b {display:block;font-size:1.18rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+#plan-rows span:last-child b {color:var(--blue)}
+@media(max-width:850px) {
+  .plan-fields,#plan-rows>div:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #plan-rows strong,.plan-fields label:first-child {grid-column:1/-1}
+}
+@media(max-width:480px) {
+  #tuition-plan[open] {padding-inline:.6rem}
+  #tuition-plan[open] summary {margin-inline:-.6rem}
+  #plan-sheet label {font-size:.83rem}
+  .plan-fields,#plan-rows>div:not([hidden]) {gap:.5rem}
+  #plan-sheet select {font-size:.91rem}
+}
+#plan-alternative:not([hidden]) {display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;justify-content:space-between;padding:.25rem 0 .75rem;border-bottom:1px solid var(--line)}
+#plan-difference {font-weight:600}
+#plan-switch {min-height:2.7rem;padding:.35rem .7rem;font:inherit;background:white;color:var(--blue);border:1px solid;border-radius:.3rem;cursor:pointer}
+#plan-switch:hover {background:var(--blue);color:white}
+.plan-links {display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}

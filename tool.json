@@ -1,9 +1,9 @@
 {
   "id": "tuitiontrail",
   "title": "Tuition Trail",
-  "description": "Compare domestic and international tuition by degree level, province, field and year. Explore Canadian undergraduate fee histories, graduate earnings and university revenue.",
+  "description": "Compare domestic and international tuition by degree level, province, field and year. Plan tuition after grants and explore graduate earnings and university revenue.",
   "category": "money",
-  "tags": ["tuition", "international students", "foreign tuition", "graduate tuition", "universities", "students", "Canada", "graduate earnings", "education", "Statistics Canada", "law school tuition", "Ontario tuition", "university revenue", "business grants", "donations"],
+  "tags": ["tuition", "scholarships", "student grants", "net tuition", "international students", "foreign tuition", "graduate tuition", "universities", "students", "Canada", "graduate earnings", "education", "Statistics Canada", "law school tuition", "Ontario tuition", "university revenue", "business grants", "donations"],
   "icon": "chart-no-axes-combined",
   "url": "/tuitiontrail/",
   "source": "https://github.com/jsdyer/tuitiontrail",

@@ -9,7 +9,38 @@
 {{NATIONAL_TREND}}</section>
 <section class="panel" id="tuition-comparison" aria-labelledby="tuition-title"><h2 id="tuition-title">Compare domestic undergraduate tuition</h2>
 <form id="fees" hidden><label>Field of study<select name="field"></select></label><label>First place<select name="left"></select></label><label>Second place<select name="right"></select></label><label>Academic year<select name="year"></select></label></form>
-<div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div><p><a id="intl-current" href="./records/international/">Compare domestic and international tuition</a></p>
+<div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div>
+<details id="tuition-plan">
+  <summary>How much tuition is left after grants?</summary>
+  <p id="plan-context">Start with the average or enter your school’s tuition. Count grants and scholarships for tuition. Leave out loans, which you must repay.</p>
+  <noscript>Enable JavaScript for the worksheet. For each year, subtract that year’s confirmed awards from tuition, down to zero.</noscript>
+  <div id="plan-sheet" hidden>
+    <p class="note">Free, no account or ads. Your figures stay in this tab.</p>
+    <div class="plan-tools">
+      <button type="button" id="plan-example"></button>
+      <button type="button" id="plan-reset">Reset to average</button>
+    </div>
+    <div class="plan-fields">
+      <label>Study location<select id="plan-place"></select></label>
+      <label>Years of study<select id="plan-years"></select></label>
+      <label>Tuition per year ($)<input id="plan-fee" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label>Award ($)<input id="plan-award" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label>Paid when?<select id="plan-term"><option value="once">Year 1 only</option><option value="renew">Every year</option></select></label>
+    </div>
+    <p id="plan-source" class="note"></p>
+    <div id="plan-result" role="status" aria-live="polite"></div>
+    <div id="plan-alternative" hidden>
+      <span id="plan-difference"></span>
+      <button type="button" id="plan-switch"></button>
+    </div>
+    <p class="note">Enter any different tuition or additional awards below. Each award applies only to its own year. All amounts are CAD.</p>
+    <div id="plan-rows"></div>
+    <p class="plan-tools"><button type="button" id="plan-download" hidden></button></p>
+    <p class="note">Confirm renewal terms with the school. Budget separately for compulsory fees, books, housing and food. Amounts stay out of links. Downloading a CSV saves a copy on your device.</p>
+    <p class="plan-links"><a id="plan-grocery" target="_blank" rel="noopener noreferrer"></a> <a href="https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans.html" target="_blank" rel="noopener noreferrer">Canada Student Grants and Loans</a></p>
+  </div>
+</details>
+<p><a id="intl-current" href="./records/international/">Compare domestic and international tuition</a></p>
 <p class="note">Fees are enrolment-weighted averages in current Canadian dollars, before financial aid. Nova Scotia, Québec and Newfoundland and Labrador can charge different rates by student residency. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301">Tuition table and notes</a></p>
 <details><summary>See tuition history for these places</summary><div id="fee-history">{{FEE_HISTORY}}</div></details>
 <p class="result-links">{{HOME_LINKS}}</p>

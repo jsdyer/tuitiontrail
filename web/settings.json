@@ -4,6 +4,7 @@
   "right": "British Columbia",
   "incomeField": "Health and related fields",
   "incomePlace": "Canada",
+  "plan": {"years": 2, "maxYears": 12, "tuition": 8000, "award": 2000},
   "previewProfiles": [
     [
       "Education",

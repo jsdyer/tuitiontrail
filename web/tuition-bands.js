@@ -61,8 +61,8 @@ for (const chart of document.querySelectorAll(".tuition-bands")) {
       target.searchParams.set("year", year);
       link.href = target.href;
     }
-    // Keep both links to the main calculator aligned with the selected chart year.
-    for (const link of document.querySelectorAll('a[href$="#tuition-comparison"]')) {
+    // Keep links to the main calculator aligned with the selected chart year.
+    for (const link of document.querySelectorAll('a[href$="#tuition-comparison"], a[href$="#tuition-plan"]')) {
       const target = new URL(link.href);
       if (!target.searchParams.has("field")) continue;
       target.searchParams.set("year", year);

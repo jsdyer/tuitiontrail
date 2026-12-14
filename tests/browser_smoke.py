@@ -164,6 +164,54 @@ def main():
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     page.evaluate("scrollTo(0,0)")
                     page.screenshot(path=str(screenshots / f"international-{width}.png"))
+                for width in (320, 1200):
+                    page.set_viewport_size({"width": width, "height": 850})
+                    page.goto(home+"records/law/ontario/?academic-year=2026%2F2027")
+                    page.locator(".fee-budget summary").click()
+                    page.locator(".tuition-bands [data-previous]").click()
+                    page.locator('.fee-budget a[href$="#tuition-plan"]').click()
+                    page.locator("#plan-example").wait_for()
+                    assert page.input_value("#plan-place") == "Ontario"
+                    assert "2025/2026" in page.inner_text("#plan-source")
+                    assert page.get_attribute("#plan-fee", "placeholder") == str(prior_fee)
+                    original = page.inner_text("#tuition-output")
+                    link = page.url
+                    page.click("#plan-example")
+                    assert "$14,000" in page.inner_text("#plan-result strong")
+                    assert "$12,000" in page.inner_text("#plan-result p")
+                    assert page.locator("#plan-rows span:last-child b").all_inner_texts() == ["$6,000", "$8,000"]
+                    assert page.inner_text("#tuition-output") == original
+                    assert f"${prior_fee:,}" in page.inner_text("#plan-source")
+                    assert page.get_attribute("#plan-grocery", "href") == "https://coolcode.ca/priceatlas/?areas=ON&yearArea=ON#year-changes"
+                    page.select_option("#plan-term","renew")
+                    assert "$12,000" in page.inner_text("#plan-result strong")
+                    page.get_by_label("Year 2 tuition ($)").fill("9000.25")
+                    page.get_by_label("Year 2 extra grant ($)").fill("500")
+                    assert "$12,500.25" in page.inner_text("#plan-result strong")
+                    page.click("#plan-switch")
+                    assert page.input_value("#plan-place") == "Canada"
+                    assert not page.input_value("#plan-award")
+                    page.fill("#plan-fee","7000")
+                    assert "$1,499.75 less" in page.inner_text("#plan-difference")
+                    with page.expect_download() as download:
+                        page.click("#plan-download")
+                    saved = download.value.path().read_text()
+                    assert len(saved.splitlines()) == 5
+                    assert '"6500.25"' in saved and '"7000.00"' in saved
+                    page.click("#plan-switch")
+                    assert "$12,500.25" in page.inner_text("#plan-result strong")
+                    assert page.url == link
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.fill("#plan-award","-20")
+                    assert "non-negative" in page.inner_text("#plan-result")
+                    page.click("#plan-reset")
+                    assert page.get_attribute("#plan-fee","placeholder") == str(prior_fee)
+                    page.select_option("#plan-years","3")
+                    assert f"${3*prior_fee:,}" in page.inner_text("#plan-result strong")
+                    page.reload()
+                    page.locator("#plan-example").wait_for()
+                    assert not page.input_value("#plan-award")
+                    assert "with your entries" not in page.inner_text("#plan-difference")
                 static.goto(home+"records/international/")
                 assert static.locator("#intl-list tbody tr").count()>5
                 assert not errors, errors
