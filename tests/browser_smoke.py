@@ -41,6 +41,24 @@ def main():
                 assert "$" in default
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 fees = page.locator("#fees")
+                # The bars compare the amounts from zero. The year controls use
+                # the same shareable year and labels as the original picker.
+                values = page.locator("#tuition-output .card strong").all_text_contents()
+                amounts = [int(v.split()[0].replace("$", "").replace(",", "")) for v in values]
+                widths = page.locator(".cost-scale i").evaluate_all(
+                    "(bars) => bars.map(bar => parseFloat(bar.style.width))")
+                assert len(widths) == len(amounts) == 2
+                assert all(abs(w - 100 * n / max(amounts)) < .01 for w,n in zip(widths,amounts))
+                assert page.locator("#later").is_disabled()
+                year = fees.get_by_label("Academic year")
+                latest = year.input_value()
+                page.locator("#earlier").click()
+                assert year.input_value() != latest
+                assert year.input_value() in page.locator("#tuition-output .context").inner_text()
+                assert "year=" + year.input_value().replace("/", "%2F") in page.url
+                page.locator("#later").click()
+                assert year.input_value() == latest
+                assert page.locator("#tuition-output").inner_text() == default
                 fees.get_by_label("Field of study").select_option("Education")
                 fees.get_by_label("First place").select_option("Ontario")
                 fees.get_by_label("Academic year").select_option("2019/2020")

@@ -1,0 +1,145 @@
+/* The campus front page. The linked records retain their own chart keys. */
+.campus {
+  --ink:#302039;
+  --muted:#564b57;
+  --line:#d8cdc4;
+  --paper:#fff6e6;
+  --sheet:#fffefa;
+  --blue:#76213f;
+  --rust:#166158;
+  --gutter:clamp(1rem,2vw,1.7rem);
+  background:var(--paper);
+}
+.campus .wrap {width:min(73rem,calc(100% - 3rem))}
+.campus header {background:#671833;border:0;box-shadow:inset 0 -3px #e5a03c}
+.campus header nav.wrap {min-height:3.8rem;gap:.45rem 1.35rem}
+.quick-links {display:flex;gap:inherit;align-items:center;flex-wrap:wrap}
+.campus header nav.wrap a {font-size:.9rem;font-weight:600;text-decoration:none}
+.campus header nav.wrap a:is(:hover,:focus-visible) {text-decoration:underline}
+.campus header nav.wrap .brand {font:700 1.5rem/1.1 Georgia,serif;color:#ffdfa2;background-image:none;padding:.3rem 0;display:flex;align-items:center;gap:.5rem}
+.brand::before {
+  content:"";background:#ffcf77 url(tuition.svg) center 22%/1.95rem no-repeat;
+  width:2.22rem;height:2.65rem;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)
+}
+.campus .skip:focus {z-index:3}
+.campus :is(#tuition-title,#graduate-income,#tuition-plan) {scroll-margin-top:1.5rem}
+.quadrangle {
+  display:flex;
+  align-items:center;
+  min-height:clamp(10rem,20vw,15rem);
+  padding-block:1.5rem;
+  background:url(campus.svg) no-repeat right bottom/49% auto;
+}
+.quadrangle>div {width:51%}
+.quadrangle h1 {
+  max-width:17ch;
+  letter-spacing:-.045em;
+  font:bold clamp(2.45rem,4.42vw,4.1rem)/1 Georgia,serif;
+  color:#661b33;
+  text-wrap:balance;
+}
+.quadrangle p {margin:.85rem 0 0;font-weight:650}
+.quadrangle a {color:#27524a}
+.campus .panel {border-top:4px solid #69203e;padding:var(--gutter);border-radius:0 0 .35rem .35rem}
+.campus #tuition-comparison {padding-top:0;border-top:none}
+.desk-head,#fees:not([hidden]) {
+  background:#35253f;color:#fff8e8;margin:0 calc(-1 * var(--gutter));
+  padding:0 var(--gutter)
+}
+.desk-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.8rem .6rem;border-top:4px solid #e9a53e}
+#tuition-title {margin:0;font-size:clamp(1.35rem,2.3vw,1.8rem);text-wrap:balance}
+.year-step:not([hidden]) {display:flex;gap:.42rem;line-height:1.2;flex-shrink:0;align-items:center;white-space:nowrap}
+.year-label {color:#ffde9a;font-size:.86rem;font-weight:650}
+.year-step button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.42rem;
+  border:1px solid #c9afb6;background:none;color:#fff8ea;
+  min-height:2.4rem;border-radius:.24rem;padding:.35rem .72rem;
+  font:650 .875rem system-ui,sans-serif;cursor:pointer
+}
+.year-step svg {width:.76rem;height:.76rem;fill:none;stroke:currentColor;stroke-width:2.5}
+.year-step button:enabled:hover {background:#ffdfa0;color:var(--ink)}
+.year-step button:disabled {color:#c1adb9;cursor:default;border-color:#6f6076}
+.campus :is(.desk-head,#fees) :focus-visible {outline:3px solid #ffdb76}
+#fees:not([hidden]) {padding-bottom:1.25rem;gap:.9rem;align-items:end}
+#fees label {color:#ffde9a;font-weight:650;font-size:.87rem}
+#fees select,#income select {font:500 .98rem system-ui,sans-serif;min-height:2.8rem;padding:.42rem;border-radius:.2rem;cursor:pointer}
+#fees select {border:0}
+#tuition-output .context {margin:.9rem 0;color:var(--muted);font-size:.94rem}
+#tuition-output .cards {gap:clamp(.65rem,3vw,2.2rem)}
+#tuition-output .card {
+  display:flex;flex-direction:column;gap:.26rem;
+  padding:0;border:0;background:none;color:var(--blue);
+}
+#tuition-output .card:nth-child(2) {color:var(--rust)}
+#tuition-output .card span {font-weight:650;line-height:1.3}
+#tuition-output .card strong {font:750 clamp(1.55rem,3vw,2.52rem)/1.13 system-ui,sans-serif;letter-spacing:-.04em;margin-top:auto}
+.cost-scale {height:.68rem;background:#eee8e1;border-radius:2px;overflow:hidden;margin-top:.32rem}
+.cost-scale i {display:block;height:100%;background:currentColor}
+.cards+p {font-weight:700;margin:1.2rem 0 .3rem;font-size:1.1rem}
+#tuition-output .result-links {margin-top:.32rem}
+.campus #tuition-plan {margin-block:1.25rem .95rem;background:#fff1cc;border:1px solid #e7cca1;border-left:5px solid #b27620}
+#tuition-plan summary {padding:.72rem 1rem}
+#tuition-plan[open] {background:#fffaf2}
+.campus .trust {font-size:.95rem;color:var(--muted);margin:1rem 0 0}
+.campus .national {margin:1.2rem 0;padding:clamp(.75rem,2.5vw,1.5rem) 0;gap:clamp(1rem,4vw,3rem)}
+.national .intl-start {background:#f6e7d8}
+.campus .national-trend {border-top:3px solid #e7a13f}
+.campus .result-links {line-height:1.7}
+.campus .panel h2:not(#tuition-title),.campus .overview h2 {color:var(--blue)}
+@media (max-width:880px) {
+  .campus header nav.wrap {gap:.45rem .8rem}
+  .campus header nav.wrap a,.campus header nav.wrap .brand {font-size:.85rem}
+  .campus header nav.wrap .brand {font-size:1.2rem}
+  #fees:not([hidden]) {grid-template-columns:1fr 1fr}
+  .quadrangle h1 {font-size:clamp(2rem,4.9vw,2.7rem)}
+  .quadrangle p {font-size:.92rem}
+  .quadrangle {min-height:clamp(9rem,20vw,11rem)}
+}
+@media (max-width:740px) {
+  .campus .wrap {width:calc(100% - 1.5rem)}
+  .campus header nav.wrap:has(.brand:first-child) {display:flex;align-items:center;justify-content:space-between;gap:.2rem .5rem;padding:.4rem 0 .52rem}
+  .campus header nav.wrap .brand {font-size:1.2rem;padding:0}
+  .brand::before {width:1.5rem;height:1.8rem;background-size:1.3rem}
+  .campus header nav.wrap .quick-links {width:100%;justify-content:space-between;gap:.15rem .5rem;order:1}
+  .campus header nav.wrap a {font-size:.85rem}
+  .quick-links a {padding-block:.2rem}
+  .quadrangle {min-height:clamp(7rem,20vw,10rem)}
+  .quadrangle p {font-size:.85rem;margin-top:.55rem}
+  .quadrangle {padding-block:.9rem}
+  .desk-head {gap:.7rem}
+  #fees:not([hidden]) {gap:.55rem;padding-bottom:.9rem}
+  .campus {--gutter:.88rem}
+  #tuition-output .context {font-size:.86rem}
+  #tuition-output .card span {font-size:.91rem}
+  .campus .national {padding-top:0}
+}
+@media (max-width:540px) {
+  .quadrangle h1 {font-size:clamp(1.52rem,6.3vw,2rem);line-height:1.04}
+  .quadrangle>div {width:56%}
+  .quadrangle {background-size:44% auto}
+  .quadrangle p {font-size:.79rem}
+  .campus header nav.wrap a {font-size:.785rem}
+  .desk-head {padding-top:.75rem;gap:.45rem}
+  #tuition-title {font-size:1.28rem}
+  .year-step:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:.22rem .4rem}
+  .year-label {grid-column:1 / -1;text-align:center;font-size:.76rem}
+  .year-step button {min-height:2.65rem;width:2.55rem}
+  .year-step button svg {width:1rem;height:1rem;flex:none}
+  .year-step button span {display:none}
+  #fees select,#income select {font-size:.92rem}
+  #fees label {font-size:.79rem}
+  .campus .cards+p {font-size:1rem}
+}
+@media (max-width:400px) {
+  .campus header nav.wrap a.brand {grid-row:auto}
+  .campus header nav.wrap a:not(.brand) {font-size:.735rem}
+  .campus .quadrangle {background-size:44% auto;background-position:right bottom}
+  .quadrangle h1 {text-wrap:wrap}
+  .quadrangle p {font-size:.79rem}
+  #tuition-title {font-size:1.13rem}
+}
+@media print {
+  .year-step:not([hidden]) {display:none}
+  .campus header,.desk-head,#fees:not([hidden]) {background:transparent;color:#222}
+  .campus header nav.wrap a,#fees label,.campus header nav.wrap .brand {color:#222}
+}

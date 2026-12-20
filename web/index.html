@@ -1,13 +1,25 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Average tuition in Canada by province and field · Tuition Trail</title><meta name="description" content="{{DESCRIPTION}}"><link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}tuition.svg"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to comparison</a>
-<header><nav class="wrap"><a class="brand" href="./">{{TITLE}}</a><a href="./records/">Browse records</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav></header>
-<main class="wrap" id="main"><section class="hero national">
-<div><h1>How much is tuition in Canada?</h1><p>{{DESCRIPTION}}</p>
-<p><a href="#tuition-title">Compare tuition by province and field</a></p><p class="intl-start"><a href="./records/international/"><strong>How much more do international students pay?</strong></a><br>{{INTERNATIONAL}}</p>
-<details class="college"><summary>Which college fees does this average cover?</summary><p>The <a href="https://www.statcan.gc.ca/en/statistical-programs/document/3123_D1_V16">Statistics Canada survey</a> covers degrees at publicly funded universities and degree-granting colleges. It excludes diplomas, certificates and associate degrees.</p>
-<p><a href="https://www.educanada.ca/programs-programmes/template-gabarit/programsearch-rechercheprogramme.aspx?lang=eng">Find a college program on EduCanada</a>, then check the school’s fees for your student status. Budget separately for compulsory fees, books and housing.</p></details></div>
-{{NATIONAL_TREND}}</section>
-<section class="panel" id="tuition-comparison" aria-labelledby="tuition-title"><h2 id="tuition-title">Compare domestic undergraduate tuition</h2>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Average tuition in Canada by province and field · Tuition Trail</title><meta name="description" content="{{DESCRIPTION}}"><link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}tuition.svg"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css"><link rel="stylesheet" href="{{ASSET_PREFIX}}quad.css?v=1">{{VISIT_COUNTER}}</head>
+<body class="campus" data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to comparison</a>
+<header><nav class="wrap"><a class="brand" href="./">{{TITLE}}</a><div class="quick-links"><a href="#tuition-plan">Grants</a><a href="./records/international/">International</a><a href="#graduate-income">Earnings</a><a href="./records/">Records</a></div><a href="https://coolcode.ca/">CoolCode.ca</a></nav></header>
+<main class="wrap" id="main">
+<section class="quadrangle">
+  <div>
+    <h1>How much is tuition in Canada?</h1>
+    <p><a href="#tuition-title">Compare tuition by province and field</a></p>
+  </div>
+</section>
+<section class="panel" id="tuition-comparison" aria-labelledby="tuition-title"><div class="desk-head">
+    <h2 id="tuition-title">Compare domestic undergraduate tuition</h2>
+    <div class="year-step" id="year-step" hidden>
+      <span class="year-label" aria-hidden="true">Year</span>
+      <button type="button" id="earlier" aria-label="Earlier academic year" title="Previous academic year">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg><span>Earlier</span>
+      </button>
+      <button type="button" id="later" aria-label="Later academic year" title="Next academic year">
+        <span>Later</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
 <form id="fees" hidden><label>Field of study<select name="field"></select></label><label>First place<select name="left"></select></label><label>Second place<select name="right"></select></label><label>Academic year<select name="year"></select></label></form>
 <div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div>
 <details id="tuition-plan">
@@ -44,7 +56,18 @@
 <p class="note">Fees are enrolment-weighted averages in current Canadian dollars, before financial aid. Nova Scotia, Québec and Newfoundland and Labrador can charge different rates by student residency. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301">Tuition table and notes</a></p>
 <details><summary>See tuition history for these places</summary><div id="fee-history">{{FEE_HISTORY}}</div></details>
 <p class="result-links">{{HOME_LINKS}}</p>
+<div class="trust">
+  <small data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small>
+</div>
 </section>
+<section class="national" aria-label="Canadian averages">
+  <div class="overview">
+  <h2>Tuition across Canada</h2>
+  <p>{{DESCRIPTION}}</p>
+<p class="intl-start"><a href="./records/international/"><strong>How much more do international students pay?</strong></a><br>{{INTERNATIONAL}}</p>
+<details class="college"><summary>Which college fees does this average cover?</summary><p>The <a href="https://www.statcan.gc.ca/en/statistical-programs/document/3123_D1_V16">Statistics Canada survey</a> covers degrees at publicly funded universities and degree-granting colleges. It excludes diplomas, certificates and associate degrees.</p>
+<p><a href="https://www.educanada.ca/programs-programmes/template-gabarit/programsearch-rechercheprogramme.aspx?lang=eng">Find a college program on EduCanada</a>, then check the school’s fees for your student status. Budget separately for compulsory fees, books and housing.</p></details></div>
+{{NATIONAL_TREND}}</section>
 {{PROVINCE_FEES}}
 {{REVENUE}}
 <section class="panel" aria-labelledby="income-title" id="graduate-income"><h2 id="income-title">What did earlier graduates earn?</h2><p>Follow an undergraduate degree cohort from graduation through its second, fifth and tenth years. This table uses broad fields. Health and related fields includes programs beyond nursing.</p>
@@ -52,4 +75,4 @@
 <div id="income-output" aria-live="polite">{{INCOME_RESULT}}</div>
 <p class="note">These medians cover Canadian students aged 15–64 reporting employment income, including self-employment. The longitudinal group excludes people missing income information or returning to full-time studies during the ten years. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710028701">Graduate table and notes</a></p>
 </section>
-<footer><p id="load-note"><a href="./records/">Browse all tuition histories and graduate fields</a> · <a href="./records/sources/">Sources and interpretation</a> · <a href="https://coolcode.ca/wagewindow/">Compare current occupational wages</a></p><p>{{CHECKED}} · <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a> · <a href="{{SOURCE_URL}}">Source code</a> · {{ISSUE_LINK}}</p></footer></main><!-- common-use-links --><script type="module" src="{{ASSET_PREFIX}}app.mjs"></script></body></html>
+<footer><p id="load-note"><a href="./records/">Browse all tuition histories and graduate fields</a> · <a href="./records/sources/">Sources and interpretation</a> · <a href="https://coolcode.ca/wagewindow/">Compare current occupational wages</a></p><p>{{CHECKED}} · <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a> · <a href="{{SOURCE_URL}}">Source code</a> · {{ISSUE_LINK}}</p></footer></main><!-- common-use-links --><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=quad"></script></body></html>

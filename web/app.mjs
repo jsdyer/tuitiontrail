@@ -45,6 +45,18 @@ function explorer(data,defaults) {
     phone.addEventListener("change",placeTrend);
     placeTrend();
   }
+  // Step through the same options as the year selector, newest first.
+  const year=feeForm.elements.year;
+  const earlier=document.querySelector("#earlier"),later=document.querySelector("#later");
+  function step(direction) {
+    const index=year.selectedIndex+direction;
+    if(index<0 || index>=year.options.length) return;
+    year.selectedIndex=index;
+    year.dispatchEvent(new Event("change",{bubbles:true}));
+    if((direction>0?earlier:later).disabled) year.focus({preventScroll:true});
+  }
+  earlier.addEventListener("click",()=>step(1));
+  later.addEventListener("click",()=>step(-1));
   const updatePlan=setupPlan(defaults.plan);
   const state={};
   function render(){
@@ -53,6 +65,9 @@ function explorer(data,defaults) {
     const right=select(feeForm,"right",Object.keys(places),state.right);
     const years=yearsFor(places[left],places[right]);
     const y=select(feeForm,"year",years,state.year), a=places[left][y], b=places[right][y];
+    later.disabled=year.selectedIndex<=0;
+    earlier.disabled=year.selectedIndex<0 || year.selectedIndex===years.length-1;
+    document.querySelector("#year-step").hidden=false;
     updatePlan({field:displayField(f),year:y,preliminary:data.preliminary.includes(y),places:new Map([[left,a],[right,b]])});
     const foreign=document.querySelector("#intl-current");
     foreign.href="./records/international/?"+new URLSearchParams({field:f.trim(),place:left,year:y});
@@ -66,8 +81,18 @@ function explorer(data,defaults) {
         links.append(anchor("./records/"+slug(f)+"/"+slug(place)+"/?academic-year="+encodeURIComponent(y)+"#tuition-bands",place+" tuition history"));
       }
     }
+    // Draw both bars from zero on one scale. A withheld value isn't a zero.
+    const amounts=[numberOf(a),numberOf(b)];
+    const ceiling=amounts.every(Number.isFinite)?Math.max(...amounts):0;
     for (const [name,v] of [[left,a],[right,b]]) {
-      const c=el("div",null,"card");c.append(el("span",name),el("strong",show(v)));cards.append(c);
+      const c=el("div",null,"card");c.append(el("span",name),el("strong",show(v)));
+      if(ceiling>0) {
+        const track=el("div",null,"cost-scale"),bar=el("i");
+        track.setAttribute("aria-hidden","true");
+        bar.style.width=100*numberOf(v)/ceiling+"%";
+        track.append(bar); c.append(track);
+      }
+      cards.append(c);
     }
     body.replaceChildren(el("p",context,"context"),cards,el("p",diffText(left,right,a,b)),links);
     document.querySelector("#fee-history").replaceChildren(table(["Academic year",left,right],years.map(t=>[t+(data.preliminary.includes(t)?" (p)":""),show(places[left][t]),show(places[right][t])]),f+" annual tuition in current CAD · (p) preliminary"));
