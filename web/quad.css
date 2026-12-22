@@ -1,145 +1,181 @@
-/* The campus front page. The linked records retain their own chart keys. */
-.campus {
-  --ink:#302039;
-  --muted:#564b57;
-  --line:#d8cdc4;
-  --paper:#fff6e6;
-  --sheet:#fffefa;
-  --blue:#76213f;
-  --rust:#166158;
-  --gutter:clamp(1rem,2vw,1.7rem);
-  background:var(--paper);
+/* Tuition Trail — the campus comparison and year explorer. */
+.campus{--pad:clamp(1.1rem,2.5vw,2.1rem);--outline:#b8cac1;font-variant-numeric:tabular-nums}
+.campus .wrap{width:min(73rem,calc(100% - clamp(1.3rem,6vw,5rem)))}
+.campus header{background:transparent;border:0}
+.campus header nav.wrap a{color:var(--ink)}
+.campus header nav.wrap a:is(:hover,:focus-visible,[aria-current]){color:var(--rust);outline-color:var(--rust)}
+.campus header nav{gap:1rem;min-height:3.55rem}
+.campus .brand{font-size:1.1rem}
+cc-finder:not([hidden]) ~ header .brand{display:none}
+.quick-links{display:flex;flex:1;align-items:center;justify-content:space-between;gap:.3rem 1rem}
+.quick-links a{font-weight:700;text-decoration:none;padding:.43rem 0}
+.quick-links a:hover,.quick-links a[aria-current]{text-decoration:underline;text-underline-offset:.4rem;text-decoration-thickness:2px;color:var(--rust)}
+.quadrangle{
+  background:#feeabf url(trail.webp) right center/auto 100% no-repeat;border-radius:1.25rem;
+  margin:0 auto 1.35rem;isolation:isolate;position:relative;
+  padding:clamp(1.65rem,2.9vw,2.5rem) var(--pad);
 }
-.campus .wrap {width:min(73rem,calc(100% - 3rem))}
-.campus header {background:#671833;border:0;box-shadow:inset 0 -3px #e5a03c}
-.campus header nav.wrap {min-height:3.8rem;gap:.45rem 1.35rem}
-.quick-links {display:flex;gap:inherit;align-items:center;flex-wrap:wrap}
-.campus header nav.wrap a {font-size:.9rem;font-weight:600;text-decoration:none}
-.campus header nav.wrap a:is(:hover,:focus-visible) {text-decoration:underline}
-.campus header nav.wrap .brand {font:700 1.5rem/1.1 Georgia,serif;color:#ffdfa2;background-image:none;padding:.3rem 0;display:flex;align-items:center;gap:.5rem}
-.brand::before {
-  content:"";background:#ffcf77 url(tuition.svg) center 22%/1.95rem no-repeat;
-  width:2.22rem;height:2.65rem;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)
+.quadrangle::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#feeabf 17%,#feeabff2 38%,transparent 61%);border-radius:inherit}
+.overline{margin:0;color:#8c3a1e;font-size:.76rem;text-transform:uppercase;font-weight:700;letter-spacing:.11em;line-height:1.35}
+.lettering .overline {display:flex;align-items:center;gap:.5rem}
+.lettering .overline::before{content:"";width:1.45rem;border-top:2px solid}
+.lettering h1{margin:.48rem 0 .65rem;font-size:clamp(3rem,5.5vw,4.6rem);font-weight:620;line-height:1.02;letter-spacing:-.056em}
+.lettering p:not(.overline){font-size:clamp(1.02rem,1.55vw,1.2rem);max-width:min(48%,31rem);line-height:1.42;text-wrap:pretty}
+.lettering small{display:block;margin-top:.92rem;color:#355348;font-size:.8rem}
+.lettering a{color:inherit}
+.campus :is(h2,h3){font-weight:620}
+.campus :is(section,h2,details):target{scroll-margin-top:1rem}
+.campus .panel,.national-trend {padding:var(--pad);border:1px solid var(--line);border-radius:1.12rem;box-shadow:0 3px 12px #163d2e06}
+#tuition-comparison{padding-top:clamp(1rem,2vw,1.55rem)}
+.desk-head,.actions,.places,.trail-heading,#trail-key,#share-tools{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap}
+.desk-head,.trail-heading{justify-content:space-between}
+.desk-head h2,.trail-heading h3{margin:0}
+.campus button {font:700 .88rem var(--sans);border:1px solid var(--outline);background:var(--sheet);color:var(--blue);min-height:2.55rem;padding:.48rem .88rem;border-radius:.55rem}
+.campus button:not(:disabled):hover{background:#e8f5ed;border-color:#659d88}
+#fees:not([hidden]){margin:1.05rem 0 .8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.8fr) minmax(13rem,1.28fr);gap:.85rem 1rem}
+.campus form :is(select,input){padding:.52rem .78rem;background:white;font:400 1rem var(--sans);border:1px solid var(--outline);border-radius:.55rem;height:2.92rem;margin-top:.32rem;max-width:100%;text-overflow:ellipsis}
+.campus form label{font-size:.875rem;font-weight:700}
+.year>label{display:block}
+.year-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-top:.32rem;align-items:stretch}
+.year-step button{padding:.2rem .6rem;border-radius:.5rem 0 0 .5rem;background:#f1f7f2}
+.year-step #later{border-radius:0 .5rem .5rem 0}
+.year-step #fee-year{padding-inline:.5rem;margin:0;border-radius:0;border-inline:0;font-size:.97rem;text-align:center}
+.campus button svg{width:1.1rem;height:1.1rem;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+.places{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
+.places select{font-weight:700}
+#swap{align-self:end;height:2.92rem;width:2.92rem;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--paper)}
+#swap svg{width:1.3rem;height:1.3rem}
+#fallback-note:not(:empty){border-left:.22rem solid var(--rust);padding:.5rem .8rem;margin-block:1rem;color:#743922;background:#fdf0df}
+#tuition-output .context{font-size:.91rem;font-weight:400;color:#436356;margin:1rem 0 .45rem}
+#tuition-output .cards{gap:1rem}
+#tuition-output .card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.65rem .75rem;padding:clamp(.9rem,1.8vw,1.3rem);border:0;border-radius:.85rem;background:#e4f2e9;--shade:#176654}
+#tuition-output .card:nth-child(2){background:#fbeddd;--shade:#ad462b;color:#78351d}
+#tuition-output .card strong{font:620 clamp(1.7rem,2.9vw,2.45rem)/1.1 var(--display);letter-spacing:-.055em}
+#tuition-output .card span{font-size:1.05rem;font-weight:700}
+.cost-scale {height:.55rem;background:#ffffffce;grid-column:1/-1;border-radius:1rem}
+.cost-scale i{display:block;height:100%;border-radius:inherit;background:var(--shade)}
+#tuition-output .cards+p{font-size:1.15rem;font-weight:700;line-height:1.4;margin:.96rem 0 .3rem}
+.result-links{font-size:.88rem;margin:.4rem 0 .85rem}
+.result-links:empty{display:none}
+.actions{padding-top:.94rem;border-top:1px solid var(--line);margin:1.1rem 0 1rem;gap:.55rem}
+.actions a{font-size:.89rem;font-weight:700;text-decoration:none;color:var(--blue);background:white;border:1px solid var(--outline);border-radius:.55rem;padding:.55rem .87rem}
+.actions a:first-child{background:var(--blue);color:white;border-color:var(--blue)}
+.actions a:hover{background:#e9f4ed}
+.actions a:first-child:hover{background:var(--ink)}
+#export-fees{margin-left:auto}
+#other-places {margin:1rem 0}
+#other-places h3 {margin:0}
+#place-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem}
+#place-rows button{display:flex;gap:.3rem;align-items:center;justify-content:space-between;text-align:left;padding:.85rem .68rem;background:linear-gradient(to right,#21735e var(--cost,0%),#f2f5ed var(--cost,0%)) bottom left/100% 4px no-repeat}
+#place-rows button:disabled{background-color:#fbefd8;opacity:1;color:#704016}
+#place-rows button:hover{background-color:#f2f8f3}
+#place-rows strong{font-weight:700;text-align:right}
+#intl-current{font-weight:700}
+#changes summary,.college summary{color:var(--blue)}
+#changes[open] summary{margin-bottom:.85rem}
+#year-trail{padding:1.25rem;margin-top:.7rem;background:#f6f8f3;border-radius:.8rem}
+#trail-label {font-size:.95rem;font-weight:700}
+#trail-key{margin:.6rem 0 .9rem;font-size:.93rem}
+#trail-key span:before{content:'';display:inline-block;height:.65rem;width:.65rem;margin-right:.4rem;background:var(--blue);border-radius:50%}
+#trail-key span+span:before{background:var(--rust);border-radius:0}
+#chart {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.45rem 1rem;padding-top:.5rem;margin-right:.6rem}
+#chart>div {display:flex;justify-content:space-between;grid-column:2;font-size:.82rem;color:var(--muted)}
+#chart>div:first-child{grid-column:1;flex-direction:column;text-align:right}
+#chart svg{width:100%;height:clamp(8rem,20vw,13rem);overflow:visible;background:linear-gradient(#bdcec7 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid #bdcec7}
+#chart .cursor{stroke:#6a7d76;stroke-width:1.5;stroke-dasharray:4 4}
+#chart .trace {color:var(--blue)}
+#chart .trace-1 {color:var(--rust)}
+#chart path{stroke:currentColor;fill:none;stroke-width:2.8;vector-effect:non-scaling-stroke}
+#chart circle{fill:currentColor}
+#year-trail label {display:block;font-size:.88rem;font-weight:700;margin-top:.62rem}
+#trail-slider{width:100%;margin:.22rem 0;min-height:1.95rem;cursor:pointer}
+#fee-history thead{position:sticky;top:0;background:#eaf2eb}
+.campus .national{margin:2rem 0;gap:2.5rem}
+.national h2,#graduate-income h2{margin:.32rem 0 .75rem}
+.national .intl-start{background:#e6f1e7;padding:1rem;border-radius:.75rem}
+.national-trend figcaption{font:620 1.42rem var(--display)}
+.national-trend i,.fee-bars li span,.fee-bars i{border-radius:1rem}
+.reference {margin:1.4rem 0 2rem}
+.reference .fee-bars{margin-bottom:.75rem}
+.fee-bars ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 2.25rem}
+.fee-bars li{margin:0}
+#income-output a,.panel a[href="./university-revenue/"]{font-weight:700}
+@media(max-width:920px){
+  #fees:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem}
+  .campus .brand{display:none}
+  .quick-links{gap:.55rem}
+  .quick-links a{font-size:.85rem}
+  #tuition-output .card{grid-template-columns:1fr;gap:.48rem;align-content:space-between}
+  .quadrangle{background-position:74% center}
+  .quadrangle::before{background:linear-gradient(90deg,#feeabf 10%,#feeabfea 37%,transparent 80%)}
+  .lettering p:not(.overline){max-width:54%}
 }
-.campus .skip:focus {z-index:3}
-.campus :is(#tuition-title,#graduate-income,#tuition-plan) {scroll-margin-top:1.5rem}
-.quadrangle {
-  display:flex;
-  align-items:center;
-  min-height:clamp(10rem,20vw,15rem);
-  padding-block:1.5rem;
-  background:url(campus.svg) no-repeat right bottom/49% auto;
+@media(max-width:700px) {
+  .quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.1rem .65rem;text-align:center}
+  .quick-links a{letter-spacing:-.018em}
+  .campus .brand{display:none}
+  .quadrangle{margin-bottom:.8rem;background-position:70% center}
+  .quadrangle::before{background:linear-gradient(90deg,#feeabff5,#feeabfb8 45%,transparent 88%),linear-gradient(0deg,#feeabf 1%,#feeabf7a 30%,transparent 62%)}
+  .lettering p:not(.overline){max-width:65%;font-size:1rem}
+  .lettering .overline{font-size:.7rem}
+  .campus .national{margin-top:1.4rem}
+  .fee-bars ul,#place-rows{grid-template-columns:1fr;gap:.84rem}
+  #export-fees{margin-left:0}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+  #year-trail{padding:.75rem}
 }
-.quadrangle>div {width:51%}
-.quadrangle h1 {
-  max-width:17ch;
-  letter-spacing:-.045em;
-  font:bold clamp(2.45rem,4.42vw,4.1rem)/1 Georgia,serif;
-  color:#661b33;
-  text-wrap:balance;
+@media(max-width:530px){
+  .campus{--pad:.94rem}
+  .campus header nav{padding-block:.32rem}
+  .quick-links{grid-template-columns:1.23fr .75fr 1fr;gap:0 .28rem}
+  .quick-links a {font-size:clamp(.76rem,3.48vw,.88rem);padding:.5rem 0}
+  .quadrangle{background-position:64% center;padding:1.18rem var(--pad)}
+  .quadrangle::before{background:linear-gradient(90deg,#feeabff5,#feeabfa1 55%,transparent 87%),linear-gradient(0deg,#feeabffa 6%,#feeabff4 38%,#feeabfc9 54%,transparent 78%)}
+  .lettering h1{font-size:clamp(2.15rem,9.45vw,3rem)}
+  .lettering p:not(.overline){font-size:.93rem;max-width:93%}
+  .lettering small{font-size:.75rem;margin-top:.75rem}
+  .lettering .overline{font-size:.62rem;letter-spacing:.064em}
+  .desk-head{gap:.2rem}
+  .desk-head h2{font-size:clamp(1.15rem,5vw,1.4rem)}
+  .campus button {padding:.47rem .65rem;font-size:.83rem}
+  .campus form :is(input,select){height:2.72rem;padding-inline:.46rem;margin-top:.25rem}
+  #fees:not([hidden]) {gap:.67rem .5rem;margin-top:.68rem}
+  .campus form label {font-size:.83rem}
+  .year-step{margin-top:.25rem}
+  .year-step #fee-year{font-size:.87rem;padding-inline:.1rem}
+  .year-step button{padding:.15rem .32rem}
+  .campus .year-step button svg{width:.82rem}
+  .places{gap:.28rem}
+  #swap{height:2.62rem;width:2.25rem;border-radius:.58rem}
+  #swap svg{width:1.15rem}
+  #tuition-output .cards{gap:.52rem}
+  #tuition-output .card{padding:.75rem}
+  #tuition-output .card span{font-size:.87rem}
+  #tuition-output .card strong{font-size:clamp(1.24rem,5.8vw,1.75rem)}
+  #tuition-output .context{font-size:.85rem}
+  #tuition-output .cards+p{font-size:1.05rem}
+  .actions a{font-size:.84rem;padding:.58rem .35rem}
+  .result-links{font-size:.84rem}
+  #fee-history :is(td,th) {font-size:.82rem}
 }
-.quadrangle p {margin:.85rem 0 0;font-weight:650}
-.quadrangle a {color:#27524a}
-.campus .panel {border-top:4px solid #69203e;padding:var(--gutter);border-radius:0 0 .35rem .35rem}
-.campus #tuition-comparison {padding-top:0;border-top:none}
-.desk-head,#fees:not([hidden]) {
-  background:#35253f;color:#fff8e8;margin:0 calc(-1 * var(--gutter));
-  padding:0 var(--gutter)
+@media(min-width:383px) and (max-width:470px){
+  #fees .subject select,#fees .places select{font-size:.9rem;padding-inline:.3rem}
 }
-.desk-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.8rem .6rem;border-top:4px solid #e9a53e}
-#tuition-title {margin:0;font-size:clamp(1.35rem,2.3vw,1.8rem);text-wrap:balance}
-.year-step:not([hidden]) {display:flex;gap:.42rem;line-height:1.2;flex-shrink:0;align-items:center;white-space:nowrap}
-.year-label {color:#ffde9a;font-size:.86rem;font-weight:650}
-.year-step button {
-  display:inline-flex;align-items:center;justify-content:center;gap:.42rem;
-  border:1px solid #c9afb6;background:none;color:#fff8ea;
-  min-height:2.4rem;border-radius:.24rem;padding:.35rem .72rem;
-  font:650 .875rem system-ui,sans-serif;cursor:pointer
+@media(max-width:382px){
+  .desk-head h2{max-width:13ch}
+  .campus .desk-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  #fees .subject,#fees .year{grid-column:1/-1}
+  .campus form .year-step button{min-width:2.7rem}
+  #fees .year-step #fee-year{font-size:1rem}
+  #fees .level select,#fees .status select{font-size:.88rem;padding-inline:.24rem}
+  #fees .year-step button{padding-inline:.25rem}
+  .lettering small{font-size:.69rem}
+  .places{grid-template-columns:minmax(0,1fr) auto}
+  .places label{grid-column:1}
+  #swap{grid-row:1/3;grid-column:2;width:2.75rem;align-self:center}
+  #swap svg{transform:rotate(90deg)}
 }
-.year-step svg {width:.76rem;height:.76rem;fill:none;stroke:currentColor;stroke-width:2.5}
-.year-step button:enabled:hover {background:#ffdfa0;color:var(--ink)}
-.year-step button:disabled {color:#c1adb9;cursor:default;border-color:#6f6076}
-.campus :is(.desk-head,#fees) :focus-visible {outline:3px solid #ffdb76}
-#fees:not([hidden]) {padding-bottom:1.25rem;gap:.9rem;align-items:end}
-#fees label {color:#ffde9a;font-weight:650;font-size:.87rem}
-#fees select,#income select {font:500 .98rem system-ui,sans-serif;min-height:2.8rem;padding:.42rem;border-radius:.2rem;cursor:pointer}
-#fees select {border:0}
-#tuition-output .context {margin:.9rem 0;color:var(--muted);font-size:.94rem}
-#tuition-output .cards {gap:clamp(.65rem,3vw,2.2rem)}
-#tuition-output .card {
-  display:flex;flex-direction:column;gap:.26rem;
-  padding:0;border:0;background:none;color:var(--blue);
-}
-#tuition-output .card:nth-child(2) {color:var(--rust)}
-#tuition-output .card span {font-weight:650;line-height:1.3}
-#tuition-output .card strong {font:750 clamp(1.55rem,3vw,2.52rem)/1.13 system-ui,sans-serif;letter-spacing:-.04em;margin-top:auto}
-.cost-scale {height:.68rem;background:#eee8e1;border-radius:2px;overflow:hidden;margin-top:.32rem}
-.cost-scale i {display:block;height:100%;background:currentColor}
-.cards+p {font-weight:700;margin:1.2rem 0 .3rem;font-size:1.1rem}
-#tuition-output .result-links {margin-top:.32rem}
-.campus #tuition-plan {margin-block:1.25rem .95rem;background:#fff1cc;border:1px solid #e7cca1;border-left:5px solid #b27620}
-#tuition-plan summary {padding:.72rem 1rem}
-#tuition-plan[open] {background:#fffaf2}
-.campus .trust {font-size:.95rem;color:var(--muted);margin:1rem 0 0}
-.campus .national {margin:1.2rem 0;padding:clamp(.75rem,2.5vw,1.5rem) 0;gap:clamp(1rem,4vw,3rem)}
-.national .intl-start {background:#f6e7d8}
-.campus .national-trend {border-top:3px solid #e7a13f}
-.campus .result-links {line-height:1.7}
-.campus .panel h2:not(#tuition-title),.campus .overview h2 {color:var(--blue)}
-@media (max-width:880px) {
-  .campus header nav.wrap {gap:.45rem .8rem}
-  .campus header nav.wrap a,.campus header nav.wrap .brand {font-size:.85rem}
-  .campus header nav.wrap .brand {font-size:1.2rem}
-  #fees:not([hidden]) {grid-template-columns:1fr 1fr}
-  .quadrangle h1 {font-size:clamp(2rem,4.9vw,2.7rem)}
-  .quadrangle p {font-size:.92rem}
-  .quadrangle {min-height:clamp(9rem,20vw,11rem)}
-}
-@media (max-width:740px) {
-  .campus .wrap {width:calc(100% - 1.5rem)}
-  .campus header nav.wrap:has(.brand:first-child) {display:flex;align-items:center;justify-content:space-between;gap:.2rem .5rem;padding:.4rem 0 .52rem}
-  .campus header nav.wrap .brand {font-size:1.2rem;padding:0}
-  .brand::before {width:1.5rem;height:1.8rem;background-size:1.3rem}
-  .campus header nav.wrap .quick-links {width:100%;justify-content:space-between;gap:.15rem .5rem;order:1}
-  .campus header nav.wrap a {font-size:.85rem}
-  .quick-links a {padding-block:.2rem}
-  .quadrangle {min-height:clamp(7rem,20vw,10rem)}
-  .quadrangle p {font-size:.85rem;margin-top:.55rem}
-  .quadrangle {padding-block:.9rem}
-  .desk-head {gap:.7rem}
-  #fees:not([hidden]) {gap:.55rem;padding-bottom:.9rem}
-  .campus {--gutter:.88rem}
-  #tuition-output .context {font-size:.86rem}
-  #tuition-output .card span {font-size:.91rem}
-  .campus .national {padding-top:0}
-}
-@media (max-width:540px) {
-  .quadrangle h1 {font-size:clamp(1.52rem,6.3vw,2rem);line-height:1.04}
-  .quadrangle>div {width:56%}
-  .quadrangle {background-size:44% auto}
-  .quadrangle p {font-size:.79rem}
-  .campus header nav.wrap a {font-size:.785rem}
-  .desk-head {padding-top:.75rem;gap:.45rem}
-  #tuition-title {font-size:1.28rem}
-  .year-step:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:.22rem .4rem}
-  .year-label {grid-column:1 / -1;text-align:center;font-size:.76rem}
-  .year-step button {min-height:2.65rem;width:2.55rem}
-  .year-step button svg {width:1rem;height:1rem;flex:none}
-  .year-step button span {display:none}
-  #fees select,#income select {font-size:.92rem}
-  #fees label {font-size:.79rem}
-  .campus .cards+p {font-size:1rem}
-}
-@media (max-width:400px) {
-  .campus header nav.wrap a.brand {grid-row:auto}
-  .campus header nav.wrap a:not(.brand) {font-size:.735rem}
-  .campus .quadrangle {background-size:44% auto;background-position:right bottom}
-  .quadrangle h1 {text-wrap:wrap}
-  .quadrangle p {font-size:.79rem}
-  #tuition-title {font-size:1.13rem}
-}
-@media print {
-  .year-step:not([hidden]) {display:none}
-  .campus header,.desk-head,#fees:not([hidden]) {background:transparent;color:#222}
-  .campus header nav.wrap a,#fees label,.campus header nav.wrap .brand {color:#222}
+@media print{
+  .quick-links,cc-finder,button,.actions,.year-step button{display:none!important}
+  .campus .panel{box-shadow:none;break-inside:avoid}
 }

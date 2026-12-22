@@ -74,8 +74,8 @@ export function planInputs(rate,draft={},duration) {
 
 // Every row describes one academic year of one complete plan. All monetary
 // columns are numeric CAD so the sheet can be summed without stripping symbols.
-export function planCSV({field,year,preliminary,places},drafts,duration) {
-  const lines=[["Place","Domestic undergraduate field","Reference year","Preliminary","Published average CAD",
+export function planCSV({field,year,preliminary,places,audience="Domestic undergraduate",source},drafts,duration) {
+  const lines=[["Place",audience+" field","Reference year","Preliminary","Published average CAD",
     "Study year","Tuition basis","Tuition CAD","Main award CAD","Extra grant CAD","Awards applied CAD",
     "Excess excluded CAD","Tuition left CAD","Source"]];
   const decimal=value=>(value/100).toFixed(2);
@@ -90,7 +90,7 @@ export function planCSV({field,year,preliminary,places},drafts,duration) {
         entry.quote?"Year override":draft?.fee?"Entered annual amount":"Constant average",
         decimal(row.tuition),decimal(i===0 || input.renew?cents(input.award):0),decimal(cents(entry.extra || "0")),
         decimal(row.applied),decimal(row.excess),decimal(row.remaining),
-        "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301"]);
+        source || "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301"]);
     });
   }
   const quote=value=>'"'+String(value).replaceAll('"','""')+'"';

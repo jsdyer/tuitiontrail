@@ -1,0 +1,147 @@
+/* The worksheet uses a separate palette for awards and out-of-pocket tuition. */
+.campus #tuition-plan {
+  --plan-paper:#f8f8f1;
+  --plan-ink:#103f36;
+  --plan-leaf:#146455;
+  --plan-warm:#ffcc68;
+  --plan-line:#cedfd6;
+  --plan-gap:clamp(.8rem,2vw,1.5rem);
+  color:var(--plan-ink);border:1px solid var(--plan-line);
+  border-radius:.85rem;margin:1.25rem 0 1rem;padding:0;background:var(--plan-paper);
+  overflow-wrap:anywhere;
+}
+.campus #tuition-plan [hidden] {display:none!important}
+.campus #tuition-plan[open] {padding:0 var(--plan-gap) .7rem}
+.campus #tuition-plan>summary {
+  list-style:none;display:flex;align-items:center;gap:.75rem;line-height:1.25;
+  padding:.86rem var(--plan-gap);font-weight:700;
+  background:#eff6ed;color:var(--plan-ink);border-radius:inherit;
+}
+.campus #tuition-plan>summary::-webkit-details-marker {display:none}
+.campus #tuition-plan>summary::before {
+  content:"";height:1.5rem;flex:0 0 1.5rem;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23146455' stroke-linecap='round' stroke-width='1.7'%3E%3Crect x='4' y='2' width='16' height='20' rx='3'/%3E%3Cpath d='M8 7h8M8 11h.35m3.5 0h.35m3.5 0h.35M8 14.5h.35m3.5 0h.35m3.5 0h.35M8 18h.35m3.5 0h4.2'/%3E%3C/svg%3E");
+}
+.campus #tuition-plan>summary::after {content:"+";font-size:1.6rem;margin-inline-start:auto;line-height:1;font-weight:400}
+.campus #tuition-plan[open]>summary {margin-inline:calc(0px - var(--plan-gap));border-bottom:1px solid var(--plan-line);border-radius:.85rem .85rem 0 0}
+.campus #tuition-plan[open]>summary::after {content:"−"}
+.campus #tuition-plan>summary:hover {background:#e2efe1}
+#tuition-plan #plan-context {font-size:.96rem;max-width:80ch;margin:.95rem 0 .4rem}
+#tuition-plan .note {color:#4b625c;font-size:.875rem;margin:.4rem 0 .7rem}
+#plan-sheet :is(.plan-tools, .plan-links) {display:flex;align-items:center;gap:.5rem .75rem;flex-wrap:wrap}
+#plan-sheet button {
+  font:700 .9rem/1.25 "DM Sans",sans-serif;cursor:pointer;
+  min-height:2.65rem;max-width:100%;border-radius:.52rem;padding:.5rem .9rem;
+  border:1px solid var(--plan-line);background:white;color:var(--plan-leaf);
+  overflow-wrap:anywhere;
+}
+#plan-sheet #plan-download {background:var(--plan-ink);color:#fff}
+#plan-sheet button:hover,#plan-sheet #plan-download:hover {background:var(--plan-leaf);color:white}
+#plan-sheet .plan-fields {
+  display:grid;gap:.8rem;grid-template-columns:1.2fr .8fr 1fr 1fr 1fr;
+  align-items:end;margin:1rem 0 .8rem;
+}
+#plan-sheet :is(label,#plan-rows span) {color:var(--plan-ink);font-size:.86rem;font-weight:700;line-height:1.4;min-width:0}
+#plan-sheet :is(input,select) {
+  background:white;border:1px solid #a5b8b1;border-radius:.52rem;
+  font:400 1rem/1.3 "DM Sans",sans-serif;font-variant-numeric:tabular-nums;
+  display:block;width:100%;min-width:0;min-height:2.8rem;color:var(--plan-ink);margin-top:.25rem;
+  text-overflow:ellipsis;padding:.52rem .68rem;
+}
+#plan-sheet input::placeholder {color:#546862;opacity:1}
+#plan-sheet :is(input,select):hover {border-color:var(--plan-leaf)}
+#plan-sheet :is(input,select):focus {outline:3px solid #dca347;outline-offset:2px}
+#plan-sheet input[aria-invalid=true] {border:2px solid #b54828;background:#fff1e8}
+#plan-sheet select:disabled {background:#f3f5f0;color:#4c605c}
+#plan-sheet select:enabled {cursor:pointer}
+#plan-source {max-width:none}
+#plan-sheet #plan-result {
+  margin:.85rem 0 .5rem;padding:var(--plan-gap);border-radius:.76rem;
+  color:white;background:var(--plan-ink);font-variant-numeric:tabular-nums;
+}
+#plan-result .plan-balance {display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.3rem;align-items:center}
+#plan-result .plan-balance strong {
+  display:block;grid-row:span 2;line-height:1.35;font:inherit;
+  margin:0;color:#e2f1eb;font-size:1rem;
+}
+#plan-result .plan-balance b {
+  font:700 clamp(1.8rem,3.3vw,2.8rem)/1.1 var(--display,Georgia,serif);
+  display:block;color:white;margin-bottom:.16rem;letter-spacing:-.028em;
+}
+#plan-result .plan-equation {font-size:.94rem;font-weight:700;align-self:end}
+#plan-result .plan-equation span:last-child {color:var(--plan-warm)}
+#plan-result .plan-coverage {height:.82rem;background:#b6e4d8;border-radius:.25rem;overflow:hidden;align-self:start}
+#plan-result .plan-coverage i {display:block;height:100%;background:var(--plan-warm)}
+#plan-sheet #plan-result p {
+  margin:.8rem 0 0;padding:.7rem 0 0;color:#f6efda;line-height:1.4;
+  font-size:.91rem;border-top:1px solid #46716a;
+}
+#plan-sheet #plan-result .plan-renewal {display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between;align-items:center}
+#plan-result button {color:var(--plan-ink);background:var(--plan-warm);border:0}
+#plan-result button:hover {background:white;color:var(--plan-ink)}
+#plan-result button:focus-visible {outline:3px solid white;outline-offset:3px}
+#plan-sheet #plan-result.plan-invalid {background:#feebe3;color:#752b1b;border-left:.28rem solid #b54828}
+#plan-sheet #plan-alternative:not([hidden]) {display:flex;gap:.55rem 1.2rem;align-items:center;padding:.35rem 0 .65rem;flex-wrap:wrap;border:0}
+#plan-difference {flex:1 1 16rem;color:var(--plan-ink);font-size:.94rem;line-height:1.4}
+#plan-sheet #plan-compare {
+  padding:0;margin:0;
+  border:solid var(--plan-line);border-width:1px 0;
+}
+#plan-sheet #plan-compare summary {
+  color:var(--plan-leaf);font-size:.96rem;
+  border:0;margin:0;padding:.78rem 0;border-radius:0;background:none;
+}
+#plan-compare table {margin:0 0 .75rem;table-layout:fixed;width:100%}
+#plan-compare caption {color:#4a625a;font-size:.85rem;font-weight:400;padding:0 0 .7rem}
+#plan-compare :is(th,td) {font-size:.86rem;padding:.28rem .4rem;color:var(--plan-ink);background:transparent;border-bottom:1px solid #d7e3dc}
+#plan-compare thead {background:#e5f0e6}
+#plan-compare tr>th:first-child {width:3rem;vertical-align:middle}
+#plan-compare td button {
+  display:block;text-align:right;width:100%;min-height:2.65rem;font-size:.95rem;line-height:1.2;
+  padding:.45rem .5rem .58rem;position:relative;border:0;border-radius:.25rem;
+  background:white;color:var(--plan-ink);font-variant-numeric:tabular-nums;
+}
+#plan-compare td button::after {
+  content:"";height:.32rem;position:absolute;bottom:0;left:0;background:var(--plan-leaf);
+  width:var(--portion);border-radius:.17rem;
+}
+#plan-compare td:last-child button::after {background:#b54828}
+#plan-compare td button:hover {background:#e2efe7;color:var(--plan-ink)}
+#plan-sheet h3 {font-size:1.28rem;margin:1.2rem 0 .5rem;color:var(--plan-ink)}
+#plan-rows>div:not([hidden]) {
+  display:grid;grid-template-columns:.65fr repeat(4,minmax(0,1fr));gap:.75rem;
+  background:white;padding:.9rem;align-items:center;margin-block:.5rem;
+  border-radius:.67rem;border:1px solid var(--plan-line);
+}
+#plan-rows strong {font:700 1.06rem/1.3 var(--display, Georgia,serif);color:var(--plan-ink)}
+#plan-rows span {padding-inline-start:.4rem}
+#plan-rows b {font-size:1.13rem;margin:.22rem 0 0;color:#344e46}
+#plan-rows small {display:block;color:#9a3e22}
+#plan-rows span:last-child b {color:var(--plan-leaf)}
+#plan-sheet .plan-links {font-size:.9rem}
+@media (max-width:900px) {
+  #plan-sheet .plan-fields {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #plan-sheet .plan-fields label {grid-column:span 2}
+  #plan-sheet .plan-fields label:nth-child(-n+2) {grid-column:span 3}
+}
+@media (max-width:765px) {
+  #plan-rows>div:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem .9rem}
+  #plan-rows strong {grid-column:1/-1}
+  #plan-rows span {padding-inline-start:0}
+  #plan-result .plan-balance {grid-template-columns:minmax(0,1fr)}
+  #plan-result .plan-balance strong {grid-row:auto}
+  #plan-sheet .plan-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  #plan-sheet .plan-fields label:nth-child(n) {grid-column:auto}
+  #plan-sheet .plan-fields label:first-child {grid-column:1/-1}
+}
+@media (max-width:500px) {
+  #plan-sheet :is(select,input) {padding-inline:.35rem}
+  #plan-sheet .plan-tools {gap:.5rem}
+  #plan-sheet .plan-tools button {width:100%}
+  #plan-rows>div:not([hidden]) {padding:.65rem;gap:.55rem}
+  #plan-rows b {font-size:1rem}
+  #plan-sheet :is(label,#plan-rows span) {font-size:.807rem}
+  #plan-compare :is(th,td) {padding-inline:.2rem;font-size:.78rem}
+  #plan-compare tr>th:first-child {width:2.25rem}
+  #plan-compare td button {font-size:.84rem;padding-inline:.2rem}
+}

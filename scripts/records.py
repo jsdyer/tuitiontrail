@@ -261,13 +261,70 @@ def first_view(edition, settings):
             "HOME_LINKS": home_links, "FEE_RESULT":fee_result,"FEE_HISTORY":fee_history,"INCOME_RESULT":income,"CHECKED":"Sources checked "+escape(edition["checked_at"][:10])}
 
 
+def directory_search(tuition, regions, years, batch):
+    if type(batch) is not int or batch < 1:
+        raise ValueError("directoryBatch must be a positive integer")
+    fields = sorted(tuition, key=lambda f:(f != ALL_FIELDS, f))
+    locations = sorted(regions, key=lambda p:(p != 'Canada', p))
+
+    def options(values):
+        return ''.join(f'<option value="{escape(v)}">{escape("All fields of study" if v == ALL_FIELDS else v)}</option>' for v in values)
+
+    return f"""<section class="panel" id="record-finder" data-batch="{batch}" hidden aria-labelledby="finder-title">
+      <div class="finder-top"><h2 id="finder-title">Find a tuition history</h2>
+        <button type="button" id="record-clear">Reset filters</button></div>
+      <div class="record-inputs">
+        <label>Search<input type="search" placeholder="Try Ontario law" autocomplete="off" id="record-query"></label>
+        <label>Field of study<select id="record-field"><option value="">Every field</option>{options(fields)}</select></label>
+        <label>Place<select id="record-place"><option value="">All places</option>{options(locations)}</select></label>
+        <label>Academic year<select id="record-year">{options(years)}<option value="">Latest for each record</option></select></label>
+      </div>
+      <div class="finder-info">
+        <p class="note" id="record-context"></p>
+        <a id="record-share" href="./">Link to results</a>
+      </div>
+      <div class="finder-top"><p id="record-count" role="status"></p>
+        <label>Sort by<select id="record-sort"><option value="field">Field</option><option value="place">Place</option>
+          <option value="low">Lowest tuition</option><option value="high">Highest tuition</option></select></label>
+      </div>
+      <div id="record-list"></div>
+      <button type="button" id="record-more" hidden>Show more</button>
+      <p class="note">Search stays in your browser. Links to results include your search and filters.</p>
+    </section>"""
+
+
+def record_heading(path, desc, feature):
+    """Only the tuition history pages have a current amount next to their heading."""
+    if path == "records/":
+        label = "Records directory"
+    elif path == revenue.ROUTE:
+        label = "University revenue"
+    elif path == international.ROUTE:
+        label = "International tuition"
+    elif path.startswith("records/graduate-income/"):
+        label = "Graduate earnings"
+    elif path == "records/sources/":
+        label = "Sources and methods"
+    else:
+        label = "Domestic undergraduates"
+    heading = f'<p class="record-kind">{escape(label)}</p>'
+    if feature is None:
+        return heading, '<p>'+escape(desc)+'</p>', ''
+    amount, year, status, change = feature
+    change = change.replace("That was", "The latest average was")
+    summary = f'<p>Average annual tuition for full-time domestic undergraduates before financial aid.{escape(change)}</p>'
+    value = (f'<div class="record-value"><span>Latest published average</span>'
+             f'<strong>{amount} <small>CAD</small></strong><span>{escape(year+status)}</span></div>')
+    return heading, summary, value
+
+
 def write_records(stage, tool, edition, preview_profiles=()):
     paths = []
     base = "https://coolcode.ca"+tool["url"]
     checked=edition["checked_at"][:10]
     canonical_enabled=tool["source"]=="https://github.com/jsdyer/"+tool["id"] and tool["id"]!="coolcode-tool-template"
 
-    def save(path, title, desc, body, image_alt=None, cited=False, search_title=None):
+    def save(path, title, desc, body, image_alt=None, cited=False, search_title=None, feature=None):
         if path in paths:
             raise ValueError("Duplicate result path: "+path)
         paths.append(path)
@@ -287,12 +344,27 @@ def write_records(stage, tool, edition, preview_profiles=()):
         if cited:
             head += f'<script defer src="{prefix}citation.js"></script>'
         stamp = edition["revenue_checked_at"][:10] if path == revenue.ROUTE else checked
+        css = f'<link rel="stylesheet" href="{prefix}campus.css?v=2"><link rel="stylesheet" href="{prefix}library.css">'
+        page_class = "record-page"
+        if path == international.ROUTE:
+            page_class += " intl-view"
+            css += f'<link rel="stylesheet" href="{prefix}international.css?v=2">'
+        elif path == revenue.ROUTE:
+            page_class += " revenue-view"
+        elif path == "records/":
+            page_class += " directory-view"
+            head += f'<script type="module" src="{prefix}find-record.mjs"></script>'
+        heading, intro, value = record_heading(path, desc, feature)
         doc=('<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
              '<title>'+escape(search_title or title)+' · Tuition Trail</title><meta name="description" content="'+escape(desc,quote=True)+'">'+head+
              '<meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(desc,quote=True)+'">'
-             '<link rel="icon" type="image/svg+xml" href="'+prefix+'tuition.svg"><link rel="stylesheet" href="'+prefix+'style.css">'+stats+'</head><body data-tool-id="'+escape(tool["id"],quote=True)+'">'
-             '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span> '+'<a class="brand" href="'+prefix+'">Tuition Trail</a>'+' '+link(prefix+"records/","All records")+'</nav></header>'
-             '<main class="wrap" id="main"><div class="hero"><h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p></div>'+body+
+             '<meta name="referrer" content="no-referrer">'
+             '<link rel="icon" type="image/svg+xml" href="'+prefix+'tuition.svg"><link rel="stylesheet" href="'+prefix+'style.css">'
+             +css+stats+'</head><body class="'+page_class+'" data-no-coolcode-discovery data-tool-id="'+escape(tool["id"],quote=True)+'">'
+             '<a class="skip" href="#main">Skip to record</a><header><nav class="wrap" aria-label="Tuition Trail">'
+             '<span class="home-mark">'+link("https://coolcode.ca/","CoolCode.ca")+' <span aria-hidden="true">›</span></span> '
+             '<a class="brand" href="'+prefix+'">Tuition Trail</a> '+link(prefix+"records/","All records")+'</nav></header>'
+             '<main class="wrap" id="main"><div class="hero"><div>'+heading+'<h1>'+escape(title)+'</h1>'+intro+'</div>'+value+'</div>'+body+
              '<footer><p>Statistics Canada · Source files checked '+stamp+' · '+link(LICENCE,"Open Licence")+' · '+link("https://coolcode.ca/wagewindow/","Wage Window")+'</p></footer></main></body></html>')
         target=stage/path/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(doc)
 
@@ -390,16 +462,18 @@ def write_records(stage, tool, edition, preview_profiles=()):
             fields_link = '<p>' + link("../../places/"+slug(place)+"/", "Compare tuition by field in "+place) + '</p>'
             comparison_url = "../../../?" + compare + "#tuition-comparison"
             foreign_url = "../../../"+international.ROUTE+"?"+urlencode({"field":field.strip(),"place":place,"year":last})
-            actions = ('<p>'+link(foreign_url,"Compare international tuition")+' · ' + link(comparison_url, "Compare two places") + ' · '
-                       + link("#tuition-bands", "Compare provinces by year") + ' · '
-                       + link("#annual-history", "See fees by year") + '</p>')
+            actions = ('<div class="record-actions">' + link(comparison_url, "Compare two places")
+                       + link(foreign_url, "Compare international tuition")
+                       + link("#tuition-bands", "Compare provinces by year")
+                       + link("#annual-history", "See fees by year") + '</div>')
             body=(population+context+actions+fields_link+budget(place, "../../../?"+compare+"#tuition-plan")+bands+note+'<section class="panel" id="annual-history"><h2>Annual tuition history</h2><p>'+link(comparison_url,"Open this comparison")+' · '+link("../","Compare places for "+field.lower())+'</p>'
                   +figure+table("Weighted tuition fees in current CAD",["Academic year","Average tuition"],[(y+(" (preliminary)" if y in prelim else ""),[show(years[y])]) for y in sorted(years,reverse=True)])
                   +tuition_notes+revenue_link(place)+'<p>'+link("../../places/"+slug(place)+"/","Other fields in "+place)+'</p></section>')
             if field == "Nursing" and place in ("Nova Scotia", "British Columbia"):
                 field_note = "https://coolcode.ca/field-notes/nursing-tuition-and-rent-in-nova-scotia-and-bc/"
                 body += '<p>' + link(field_note, "Compare nursing tuition and rent for an eight-month student budget") + '</p>'
-            save(p,title,desc,body,image_alt,cited=True,search_title=f"{title} ({last})")
+            save(p,title,desc,body,image_alt,cited=True,search_title=f"{title} ({last})",
+                 feature=(current,last,pr,annual_change(years,last,prelim)))
             field_rows.append((place,[current,escape(last+pr),link("./"+slug(place)+"/","History")]))
         title=field+" undergraduate tuition by place"
         desc=f"Compare published Canadian undergraduate tuition for {field.lower()} in {len(available)} geographic areas. Each row identifies the most recent year with an amount."
@@ -436,17 +510,18 @@ def write_records(stage, tool, edition, preview_profiles=()):
     year_links = []
     for year in years:
         year_slug = slug(year)
+        at_year = "?" + urlencode({"academic-year":year}) + "#tuition-bands"
         year_links.append(("./years/" + year_slug + "/", year))
         by_field = []
         by_place = []
         for field, places in tuition.items():
             national = places.get("Canada", {})
             if has_number(national.get(year)):
-                by_field.append((field, [show(national[year]), link("../../../" + profile(field, "Canada"), "History")]))
+                by_field.append((field, [show(national[year]), link("../../../" + profile(field, "Canada") + at_year, "History")]))
         aggregate = ALL_FIELDS
         for place, series in tuition.get(aggregate, {}).items():
             if has_number(series.get(year)):
-                by_place.append((place, [show(series[year]), link("../../../" + profile(aggregate, place), "History")]))
+                by_place.append((place, [show(series[year]), link("../../../" + profile(aggregate, place) + at_year, "History")]))
         desc = f"Compare Canada's undergraduate tuition averages for {year} by field of study, then see the all-field average in each place with a published amount."
         if year in prelim:
             desc += " These estimates are preliminary."
@@ -490,19 +565,31 @@ def write_records(stage, tool, edition, preview_profiles=()):
         desc=f"Explore the median employment income of earlier Canadian undergraduate degree cohorts in {group.lower()} at two, five and ten years after graduation."
         body='<section class="panel"><h2>Income after graduation</h2><p>'+link("../../../?"+urlencode({"incomeField":group})+"#graduate-income","Choose a place and cohort")+'</p>'
         body+='<p>Figures use '+escape(edition["income_units"])+'. Places identify where graduates studied. The group excludes graduates missing income information or returning to full-time studies during the ten-year follow-up. Figures include self-employment and reported zero earnings. '+link(INCOME_URL,"Statistics Canada table 37-10-0287-01")+'</p>'
-        for place,years in places.items():
-            if not any(published(p) for p in years.values()): continue
+        available = [(place, years) for place, years in places.items() if any(published(p) for p in years.values())]
+        available.sort(key=lambda pair: (pair[0] != "Canada", pair[0]))
+        body += '<div id="income-places" class="record-shortcuts">' + ''.join(
+            link("#cohort-"+slug(place),place) for place,_ in available) + '</div>'
+        for place,years in available:
+            body += '<section class="cohort" id="cohort-'+slug(place)+'"><div><h3>'+escape(place)+'</h3>'+link("#income-places","Jump to another place")+'</div>'
             body+=table(place+" · Canadian undergraduate degree graduates aged 15–64",["Graduation year","+2 years","+5 years","+10 years"],[(year,[show(years[year].get(str(n))) for n in (2,5,10)]) for year in sorted(years,reverse=True)])
+            body += '</section>'
         save(path,title,desc,body+'</section>')
-    directory='<section class="panel"><h2>Tuition by field of study</h2>'+listing(field_links)+'</section><section class="panel"><h2>Tuition by place</h2>'+listing([("./places/"+slug(g)+"/",g) for g in sorted(regions)])+'</section><section class="panel"><h2>Graduate earnings by broad field</h2>'+listing(income_links)+'</section>'
-    directory += '<section class="panel"><h2>Tuition by academic year</h2>' + listing(year_links) + '</section><p>' + link("./sources/", "Sources and interpretation") + '</p>'
+    directory='<section class="panel" id="fields"><h2>Tuition by field of study</h2>'+listing(field_links)+'</section><section class="panel" id="locations"><h2>Tuition by place</h2>'+listing([("./places/"+slug(g)+"/",g) for g in sorted(regions)])+'</section><section class="panel" id="graduates"><h2>Graduate earnings by broad field</h2>'+listing(income_links)+'</section>'
+    directory += '<section class="panel" id="academic-years"><h2>Tuition by academic year</h2>' + listing(year_links) + '</section>'
     tuition_links = {place: "../records/places/"+slug(place)+"/" for place in regions}
     save(international.ROUTE,international.TITLE,international.DESCRIPTION,
          international.page(edition,show,comparable_amount,table))
-    directory = '<p>'+link("../"+international.ROUTE,international.TITLE)+'</p>'+directory
     save(revenue.ROUTE, revenue.TITLE, revenue.DESCRIPTION, revenue.page(edition, tuition_links))
-    directory = '<p>' + link("../"+revenue.ROUTE,revenue.TITLE) + '</p>' + directory
-    save("records/","Canadian tuition histories and graduate income cohorts","Browse tuition by place and field. In a separate set of records, follow earlier graduates’ earnings across ten years.",directory)
+    index = [("#fields","Fields"),("#locations","Places"),("#academic-years","Years"),("#graduates","Earnings"),
+             ("./international/","International tuition"),("../"+revenue.ROUTE,"University revenue"),
+             ("./sources/","Sources and interpretation")]
+    shortcuts = '<div class="record-shortcuts">' + ''.join(link(path,label) for path,label in index) + '</div>'
+    config = stage / "settings.json"
+    batch = json.loads(config.read_text()).get("directoryBatch", 8) if config.is_file() else 8
+    directory = shortcuts + directory_search(tuition,regions,[year for _,year in year_links],batch) + directory
+    save("records/","Tuition histories and graduate earnings",
+         f"Explore {len(tuition)} domestic tuition fields across {len(regions)} places and ten years of earnings for {len(income_links)} graduate fields.",
+         directory, search_title="Canadian tuition histories and graduate income cohorts")
     site=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for path in sorted(paths):
         ET.SubElement(ET.SubElement(site,"url"),"loc").text=base+path

@@ -1,30 +1,80 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Average tuition in Canada by province and field · Tuition Trail</title><meta name="description" content="{{DESCRIPTION}}"><link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}tuition.svg"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css"><link rel="stylesheet" href="{{ASSET_PREFIX}}quad.css?v=1">{{VISIT_COUNTER}}</head>
-<body class="campus" data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to comparison</a>
-<header><nav class="wrap"><a class="brand" href="./">{{TITLE}}</a><div class="quick-links"><a href="#tuition-plan">Grants</a><a href="./records/international/">International</a><a href="#graduate-income">Earnings</a><a href="./records/">Records</a></div><a href="https://coolcode.ca/">CoolCode.ca</a></nav></header>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Average tuition in Canada by province and field · Tuition Trail</title><meta name="description" content="{{DESCRIPTION}}"><link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}tuition.svg"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css"><meta name="theme-color" content="#103f36"><meta name="referrer" content="no-referrer">
+<link rel="preload" href="{{ASSET_PREFIX}}fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ASSET_PREFIX}}trail.webp" as="image">
+<link rel="stylesheet" href="{{ASSET_PREFIX}}campus.css?v=2">
+<link rel="stylesheet" href="{{ASSET_PREFIX}}quad.css?v=3">
+<link rel="stylesheet" href="{{ASSET_PREFIX}}planner.css?v=2">{{VISIT_COUNTER}}</head>
+<body class="campus" data-no-coolcode-discovery data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to comparison</a>
+<header>
+  <nav class="wrap" aria-label="Tuition Trail">
+    <a class="brand" href="https://coolcode.ca/">CoolCode.ca</a>
+    <div class="quick-links">
+      <a href="#tuition-title" aria-current="page">Compare tuition</a>
+      <a href="#tuition-plan">Grants</a>
+      <a href="./records/international/">International</a>
+      <a href="#graduate-income">Earnings</a>
+      <a href="./records/">Records</a>
+      <a href="./records/sources/">Sources</a>
+    </div>
+  </nav>
+</header>
 <main class="wrap" id="main">
 <section class="quadrangle">
-  <div>
-    <h1>How much is tuition in Canada?</h1>
-    <p><a href="#tuition-title">Compare tuition by province and field</a></p>
+  <div class="lettering">
+    <p class="overline">Canadian higher education</p>
+    <h1>{{TITLE}}</h1>
+    <p>Compare tuition across Canada, explore your field of study and see what you’d pay after grants.</p>
+    <small data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small>
   </div>
 </section>
-<section class="panel" id="tuition-comparison" aria-labelledby="tuition-title"><div class="desk-head">
-    <h2 id="tuition-title">Compare domestic undergraduate tuition</h2>
-    <div class="year-step" id="year-step" hidden>
-      <span class="year-label" aria-hidden="true">Year</span>
-      <button type="button" id="earlier" aria-label="Earlier academic year" title="Previous academic year">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg><span>Earlier</span>
+<section class="panel" id="tuition-comparison" aria-labelledby="tuition-title">
+  <div class="desk-head">
+    <h2 id="tuition-title">Compare annual tuition</h2>
+    <div id="share-tools" hidden><button type="button" id="copy-link">Copy link</button><a id="direct-link" hidden>Open link</a></div>
+  </div>
+  <form id="fees" hidden>
+    <label class="status">Student status<select id="student-status" name="status"><option>Domestic</option><option>International</option></select></label>
+    <label class="level">Study level<select id="study-level" name="level"><option>Undergraduate</option><option>Graduate</option></select></label>
+    <label class="subject">Field of study<select name="field"></select></label>
+    <div class="year">
+      <label for="fee-year">Academic year</label>
+      <div class="year-step" id="year-step" hidden>
+        <button type="button" id="earlier" aria-label="Earlier academic year" title="Previous academic year">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg>
+        </button>
+        <select id="fee-year" name="year"></select>
+        <button type="button" id="later" aria-label="Later academic year" title="Next academic year">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="places">
+      <label>First place<select name="left"></select></label>
+      <button id="swap" type="button" aria-label="Swap places" title="Swap places">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>
       </button>
-      <button type="button" id="later" aria-label="Later academic year" title="Next academic year">
-        <span>Later</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg>
-      </button>
+      <label>Second place<select name="right"></select></label>
+    </div>
+  </form>
+  <div id="fallback-note" role="status"></div>
+  <div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div>
+  <div id="compare-extras" hidden>
+    <div class="actions">
+      <a href="#tuition-plan">Apply grants ↓</a>
+      <a href="#changes">Compare years ↓</a>
+      <button type="button" id="show-places" aria-expanded="false" aria-controls="other-places">All places</button>
+      <button type="button" id="export-fees">Download CSV</button>
+    </div>
+    <div id="other-places" hidden>
+      <h3>Compare another place</h3>
+      <p class="note" id="all-context"></p>
+      <div id="place-rows"></div>
     </div>
   </div>
-<form id="fees" hidden><label>Field of study<select name="field"></select></label><label>First place<select name="left"></select></label><label>Second place<select name="right"></select></label><label>Academic year<select name="year"></select></label></form>
-<div id="tuition-output" aria-live="polite">{{FEE_RESULT}}</div>
+  <p class="note"><span id="scope-note">Full-time domestic undergraduates.</span> Enrolment-weighted averages in current Canadian dollars before aid. Rates can vary by residency in Nova Scotia, Québec and Newfoundland and Labrador. <a id="source-table" href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301">Statistics Canada table and notes</a></p>
 <details id="tuition-plan">
   <summary>How much tuition is left after grants?</summary>
-  <p id="plan-context">Start with the average or enter your school’s tuition. Count grants and scholarships for tuition. Leave out loans, which you must repay.</p>
+  <p id="plan-context">Use the average or your school’s quote. Include tuition grants and scholarships. Leave out loans.</p>
   <noscript>Enable JavaScript for the worksheet. For each year, subtract that year’s confirmed awards from tuition, down to zero.</noscript>
   <div id="plan-sheet" hidden>
     <p class="note">Free, no account or ads. Your figures stay in this tab.</p>
@@ -34,10 +84,10 @@
     </div>
     <div class="plan-fields">
       <label>Study location<select id="plan-place"></select></label>
-      <label>Years of study<select id="plan-years"></select></label>
-      <label>Tuition per year ($)<input id="plan-fee" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label>Years<select id="plan-years"></select></label>
+      <label>Tuition ($)<input id="plan-fee" type="text" inputmode="decimal" autocomplete="off"></label>
       <label>Award ($)<input id="plan-award" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <label>Paid when?<select id="plan-term"><option value="once">Year 1 only</option><option value="renew">Every year</option></select></label>
+      <label>Award timing<select id="plan-term"><option value="once">Year 1 only</option><option value="renew">Every year</option></select></label>
     </div>
     <p id="plan-source" class="note"></p>
     <div id="plan-result" role="status" aria-live="polite"></div>
@@ -53,26 +103,34 @@
   </div>
 </details>
 <p><a id="intl-current" href="./records/international/">Compare domestic and international tuition</a></p>
-<p class="note">Fees are enrolment-weighted averages in current Canadian dollars, before financial aid. Nova Scotia, Québec and Newfoundland and Labrador can charge different rates by student residency. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710000301">Tuition table and notes</a></p>
-<details><summary>See tuition history for these places</summary><div id="fee-history">{{FEE_HISTORY}}</div></details>
-<p class="result-links">{{HOME_LINKS}}</p>
-<div class="trust">
-  <small data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small>
-</div>
+<details id="changes"><summary>See tuition history for these places</summary>
+  <div id="year-trail" hidden>
+    <div class="trail-heading"><h3 id="trail-title">Tuition over time</h3><output id="trail-label" for="trail-slider"></output></div>
+    <div id="trail-key"></div>
+    <div id="chart"></div>
+    <label for="trail-slider">Choose an academic year</label>
+    <input id="trail-slider" type="range" min="0" step="1">
+    <p class="note">The lines start a new segment after a missing amount. The table below includes all years and publication flags.</p>
+  </div>
+  <div id="fee-history">{{FEE_HISTORY}}</div>
+</details>
 </section>
 <section class="national" aria-label="Canadian averages">
   <div class="overview">
-  <h2>Tuition across Canada</h2>
+  <p class="overline">Domestic undergraduates</p><h2>Tuition across Canada</h2>
   <p>{{DESCRIPTION}}</p>
 <p class="intl-start"><a href="./records/international/"><strong>How much more do international students pay?</strong></a><br>{{INTERNATIONAL}}</p>
 <details class="college"><summary>Which college fees does this average cover?</summary><p>The <a href="https://www.statcan.gc.ca/en/statistical-programs/document/3123_D1_V16">Statistics Canada survey</a> covers degrees at publicly funded universities and degree-granting colleges. It excludes diplomas, certificates and associate degrees.</p>
 <p><a href="https://www.educanada.ca/programs-programmes/template-gabarit/programsearch-rechercheprogramme.aspx?lang=eng">Find a college program on EduCanada</a>, then check the school’s fees for your student status. Budget separately for compulsory fees, books and housing.</p></details></div>
 {{NATIONAL_TREND}}</section>
+<div class="reference">
 {{PROVINCE_FEES}}
+<p class="result-links">Domestic undergraduate records · {{HOME_LINKS}}</p>
+</div>
 {{REVENUE}}
-<section class="panel" aria-labelledby="income-title" id="graduate-income"><h2 id="income-title">What did earlier graduates earn?</h2><p>Follow an undergraduate degree cohort from graduation through its second, fifth and tenth years. This table uses broad fields. Health and related fields includes programs beyond nursing.</p>
+<section class="panel" aria-labelledby="income-title" id="graduate-income"><p class="overline">Graduate outcomes</p><h2 id="income-title">What did earlier graduates earn?</h2><p>Follow an undergraduate degree cohort from graduation through its second, fifth and tenth years. This table uses broad fields. Health and related fields includes programs beyond nursing.</p>
 <form id="income" hidden><label>Graduate field<select name="incomeField"></select></label><label>Place of study<select name="incomePlace"></select></label><label>Graduation year<select name="cohort"></select></label></form>
 <div id="income-output" aria-live="polite">{{INCOME_RESULT}}</div>
 <p class="note">These medians cover Canadian students aged 15–64 reporting employment income, including self-employment. The longitudinal group excludes people missing income information or returning to full-time studies during the ten years. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710028701">Graduate table and notes</a></p>
 </section>
-<footer><p id="load-note"><a href="./records/">Browse all tuition histories and graduate fields</a> · <a href="./records/sources/">Sources and interpretation</a> · <a href="https://coolcode.ca/wagewindow/">Compare current occupational wages</a></p><p>{{CHECKED}} · <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a> · <a href="{{SOURCE_URL}}">Source code</a> · {{ISSUE_LINK}}</p></footer></main><!-- common-use-links --><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=quad"></script></body></html>
+<footer><p id="load-note"><a href="./records/">Browse all tuition histories and graduate fields</a> · <a href="./records/sources/">Sources and interpretation</a> · <a href="https://coolcode.ca/wagewindow/">Compare current occupational wages</a></p><p data-coolcode-data-date>{{CHECKED}} · <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a> · <a href="{{SOURCE_URL}}">Source code</a> · {{ISSUE_LINK}}</p></footer></main><!-- common-use-links --><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=trail3"></script></body></html>

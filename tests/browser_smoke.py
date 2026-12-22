@@ -9,6 +9,10 @@ import threading
 
 from playwright.sync_api import sync_playwright
 from revenue_browser import check_revenue
+from study_browser import check_study
+from intl_browser import check_intl
+from planner_browser import check_planner
+from library_browser import check_library
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,7 +54,7 @@ def main():
                 assert len(widths) == len(amounts) == 2
                 assert all(abs(w - 100 * n / max(amounts)) < .01 for w,n in zip(widths,amounts))
                 assert page.locator("#later").is_disabled()
-                year = fees.get_by_label("Academic year")
+                year = fees.get_by_label("Academic year", exact=True)
                 latest = year.input_value()
                 page.locator("#earlier").click()
                 assert year.input_value() != latest
@@ -61,7 +65,7 @@ def main():
                 assert page.locator("#tuition-output").inner_text() == default
                 fees.get_by_label("Field of study").select_option("Education")
                 fees.get_by_label("First place").select_option("Ontario")
-                fees.get_by_label("Academic year").select_option("2019/2020")
+                fees.get_by_label("Academic year", exact=True).select_option("2019/2020")
                 assert "2019/2020" in page.locator("#tuition-output").inner_text()
                 page.locator("#income").get_by_label("Graduation year").select_option("2010")
                 assert "10 years (2020)" in page.locator("#income-output").inner_text()
@@ -69,7 +73,7 @@ def main():
                 fees.wait_for()
                 assert fees.get_by_label("Field of study").input_value() == "Education"
                 assert fees.get_by_label("First place").input_value() == "Ontario"
-                assert fees.get_by_label("Academic year").input_value() == "2019/2020"
+                assert fees.get_by_label("Academic year", exact=True).input_value() == "2019/2020"
                 page.get_by_text("See tuition history for these places", exact=True).click()
                 assert page.locator("#fee-history th").count() > 8
                 page.get_by_role("link", name="Ontario tuition history").click()
@@ -232,6 +236,10 @@ def main():
                     assert "with your entries" not in page.inner_text("#plan-difference")
                 static.goto(home+"records/international/")
                 assert static.locator("#intl-list tbody tr").count()>5
+                check_study(page,home,data)
+                check_intl(page,home)
+                check_planner(page,home)
+                check_library(page,home)
                 assert not errors, errors
                 browser.close()
         finally:
